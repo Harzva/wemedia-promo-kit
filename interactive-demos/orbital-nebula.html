@@ -1,0 +1,2752 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>We Media · 深空星环总控台（交互原型）</title>
+  <style>
+    :root {
+      --wm-page: #FFFFFF;
+      --wm-field: #F9F9F9;
+      --wm-soft-hover: #F3F3F3;
+      --wm-selected: #EEEFEF;
+      --wm-heading: #202123;
+      --wm-ink: #4E5052;
+      --wm-muted: #646669;
+      --wm-quiet: #87898B;
+      --wm-primary-bg: #191C1D;
+      --wm-primary-fg: #FFFFFF;
+      --wm-primary-hover: #343839;
+      --wm-focus: #4E5052;
+      --wm-success: #2D6B50;
+      --wm-danger: #A33131;
+      --wm-surface-glass: rgba(255, 255, 255, 0.96);
+      --wm-surface-ring: rgba(25, 28, 29, 0.08);
+      --wm-surface-ring-strong: rgba(25, 28, 29, 0.24);
+      --wm-divider: rgba(25, 28, 29, 0.06);
+      --wm-shadow-float: 0 10px 30px rgba(25, 28, 29, 0.10);
+      --wm-backdrop: rgba(25, 28, 29, 0.14);
+      --wm-badge-bg: #191C1D;
+      --wm-badge-fg: #FFFFFF;
+
+      --dot-urgent: #D92D20;
+      --dot-approval: #EF4444;
+      --dot-active: #52565C;
+      --dot-radar: #C2C6CC;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    /* Deep Space Cosmos Theme */
+    [data-theme="space"] {
+      --wm-page: #050811;
+      --wm-field: rgba(255, 255, 255, 0.065);
+      --wm-soft-hover: rgba(255, 255, 255, 0.10);
+      --wm-selected: rgba(255, 255, 255, 0.15);
+      --wm-heading: #F1F5FA;
+      --wm-ink: #CBD5E1;
+      --wm-muted: #94A3B8;
+      --wm-quiet: #64748B;
+      --wm-primary-bg: #F1F5FA;
+      --wm-primary-fg: #090D16;
+      --wm-primary-hover: #FFFFFF;
+      --wm-focus: #93C5FD;
+      --wm-success: #34D399;
+      --wm-danger: #F87171;
+      --wm-surface-glass: rgba(12, 17, 29, 0.88);
+      --wm-surface-ring: rgba(186, 210, 255, 0.14);
+      --wm-surface-ring-strong: rgba(186, 210, 255, 0.34);
+      --wm-divider: rgba(186, 210, 255, 0.10);
+      --wm-shadow-float: 0 18px 46px rgba(0, 0, 0, 0.56);
+      --wm-backdrop: rgba(2, 4, 10, 0.55);
+      --wm-badge-bg: rgba(255, 255, 255, 0.12);
+      --wm-badge-fg: #F8FAFC;
+
+      --dot-urgent: #FF3B3B;
+      --dot-approval: #FF5C5C;
+      --dot-active: #94A3B8;
+      --dot-radar: #64748B;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--wm-page);
+      color: var(--wm-ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, textarea, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--wm-focus);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      background: var(--wm-page);
+      overflow: hidden;
+    }
+
+    /* Ultra-clean Topbar */
+    .topbar {
+      position: relative;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px 6px;
+      flex-shrink: 0;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--wm-badge-bg);
+      color: var(--wm-badge-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-badge svg rect {
+      fill: currentColor;
+    }
+
+    .brand-badge svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--wm-heading);
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--wm-muted);
+      white-space: nowrap;
+    }
+
+    .filter-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--wm-field);
+    }
+
+    .filter-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--wm-ink);
+      white-space: nowrap;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .filter-tab:hover {
+      background: var(--wm-soft-hover);
+      color: var(--wm-heading);
+    }
+
+    .filter-tab[aria-pressed="true"] {
+      background: var(--wm-selected);
+      color: var(--wm-heading);
+      font-weight: 600;
+    }
+
+    .filter-dot {
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .filter-dot.urgent { width: 9px; height: 9px; background: var(--dot-urgent); }
+    .filter-dot.approval { width: 7.5px; height: 7.5px; background: var(--dot-approval); }
+
+    .filter-count {
+      font-variant-numeric: tabular-nums;
+      color: var(--wm-muted);
+      font-size: 11.5px;
+    }
+    .filter-tab[aria-pressed="true"] .filter-count { color: var(--wm-heading); }
+
+    .top-tools {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: var(--wm-muted);
+      transition: background 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .tool-btn:hover {
+      background: var(--wm-soft-hover);
+      color: var(--wm-heading);
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      background: var(--wm-selected);
+      color: var(--wm-heading);
+      font-weight: 550;
+    }
+
+    .tool-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Main Stage */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .orbital-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      flex: 1 1 auto;
+      transition: transform 320ms var(--ease-out);
+    }
+
+    .app-shell.drawer-open .orbital-stage {
+      transform: translateX(-180px);
+    }
+
+    canvas#orbital-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: default;
+      touch-action: manipulation;
+    }
+
+    /* Compact whisper-quiet Hero Headline tucked right beneath the concentrated nebula */
+    .hero-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      transition: opacity 200ms ease;
+      text-align: center;
+      max-width: calc(100% - 32px);
+    }
+
+    .app-shell.drawer-open .hero-caption {
+      opacity: 0;
+    }
+
+    .hero-greeting {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 660;
+      letter-spacing: -0.02em;
+      color: var(--wm-heading);
+    }
+
+    .hero-legend-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--wm-muted);
+      pointer-events: auto;
+    }
+
+    .lg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .lg-dot {
+      display: inline-block;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    @keyframes urgentBlink {
+      0%, 100% {
+        background: #B91C1C;
+        box-shadow: 0 0 0 0 rgba(239, 35, 35, 0.55);
+        transform: scale(0.95);
+      }
+      45% {
+        background: #FF2E2E;
+        box-shadow: 0 0 0 5px rgba(239, 35, 35, 0);
+        transform: scale(1.16);
+      }
+    }
+
+    .lg-dot.urgent {
+      width: 10px;
+      height: 10px;
+      background: var(--dot-urgent);
+      animation: urgentBlink 1.15s ease-in-out infinite;
+    }
+    .lg-dot.approval { width: 8px; height: 8px; background: var(--dot-approval); }
+    .lg-dot.active { width: 5.5px; height: 5.5px; background: var(--dot-active); }
+    .lg-dot.radar { width: 4.5px; height: 4.5px; background: var(--dot-radar); }
+    .lg-dot.done { width: 6px; height: 6px; background: var(--wm-success); }
+
+    /* OpenRouter-inspired crisp floating detail card */
+    .node-popover {
+      position: absolute;
+      z-index: 18;
+      width: 276px;
+      max-width: calc(100vw - 24px);
+      padding: 13px 15px;
+      border-radius: 13px;
+      background: var(--wm-surface-glass);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--wm-shadow-float), 0 0 0 1px var(--wm-surface-ring);
+      opacity: 0;
+      transform: translate3d(0, 6px, 0) scale(0.98);
+      transition: opacity 180ms var(--ease-out), transform 220ms var(--ease-out);
+      pointer-events: none;
+    }
+
+    .node-popover.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    .pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .pop-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--wm-muted);
+      min-width: 0;
+    }
+
+    .pop-source img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .pop-source span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pop-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 620;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pop-state.urgent { color: var(--dot-urgent); }
+    .pop-state.approval { color: var(--dot-approval); }
+    .pop-state.active { color: var(--wm-ink); }
+    .pop-state.radar { color: var(--wm-muted); }
+    .pop-state.done { color: var(--wm-success); }
+    .pop-state.hub { color: var(--wm-heading); }
+
+    .pop-state-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .pop-title {
+      margin: 0 0 4px;
+      font-size: 14px;
+      font-weight: 640;
+      color: var(--wm-heading);
+      line-height: 1.36;
+    }
+
+    .pop-desc {
+      margin: 0 0 10px;
+      font-size: 12px;
+      color: var(--wm-muted);
+      line-height: 1.48;
+    }
+
+    .pop-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--wm-divider);
+      font-size: 12px;
+    }
+
+    .pop-meta-left {
+      color: var(--wm-quiet);
+      font-size: 11.5px;
+    }
+
+    .pop-action-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--wm-heading);
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: var(--wm-field);
+      transition: background 120ms ease;
+    }
+
+    .pop-action-btn:hover { background: var(--wm-selected); }
+    .pop-action-btn.red { color: #FFFFFF; background: var(--dot-urgent); }
+    .pop-action-btn.red:hover { background: #B42318; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Bottom Composer (Codex minimal single surface) */
+    .composer-wrap {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 4px 20px 18px;
+      flex-shrink: 0;
+      transition: transform 320ms var(--ease-out);
+    }
+
+    .app-shell.drawer-open .composer-wrap {
+      transform: translateX(-180px);
+    }
+
+    .replace-guard {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--wm-field);
+      font-size: 12.5px;
+      color: var(--wm-ink);
+    }
+    .replace-guard.open { display: flex; }
+
+    .replace-guard-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .replace-guard-actions button {
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 550;
+    }
+    .replace-guard-actions .confirm-btn { background: var(--wm-primary-bg); color: var(--wm-primary-fg); }
+    .replace-guard-actions .confirm-btn:hover { background: var(--wm-primary-hover); }
+    .replace-guard-actions .cancel-btn:hover { background: var(--wm-soft-hover); }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding: 10px 10px 10px 16px;
+      border-radius: 16px;
+      background: var(--wm-surface-glass);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 0 0 1px var(--wm-surface-ring), 0 8px 26px rgba(0, 0, 0, 0.08);
+      transition: box-shadow 160ms ease;
+    }
+
+    .composer-box:focus-within {
+      box-shadow: 0 0 0 1.5px var(--wm-surface-ring-strong), 0 10px 30px rgba(0, 0, 0, 0.14);
+    }
+
+    .composer-input {
+      flex: 1 1 auto;
+      min-height: 24px;
+      max-height: 116px;
+      border: 0;
+      outline: 0;
+      resize: none;
+      background: transparent;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--wm-heading);
+      padding: 3px 0;
+    }
+    .composer-input::placeholder { color: var(--wm-quiet); }
+    .composer-input:focus-visible { outline: none; }
+
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--wm-primary-bg);
+      color: var(--wm-primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 140ms ease, opacity 140ms ease;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--wm-primary-hover); }
+    .send-btn:disabled { opacity: 0.28; cursor: default; }
+    .send-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .composer-footnote {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 20px;
+      margin-top: 7px;
+      padding: 0 4px;
+      font-size: 11.5px;
+      color: var(--wm-quiet);
+    }
+
+    .footnote-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: opacity 180ms ease;
+      white-space: nowrap;
+    }
+
+    .footnote-hint button {
+      font-size: 11.5px;
+      color: var(--wm-ink);
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--wm-field);
+    }
+    .footnote-hint button:hover { background: var(--wm-soft-hover); color: var(--wm-heading); }
+
+    .composer-footnote.has-toast .footnote-hint { opacity: 0; pointer-events: none; }
+
+    .live-toast {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--wm-heading);
+      font-weight: 520;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .live-toast.show { opacity: 1; }
+
+    /* Proposal Approval Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: var(--wm-backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+    }
+    .app-shell.drawer-open .drawer-backdrop { opacity: 1; pointer-events: auto; }
+
+    .proposal-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      width: 440px;
+      max-width: 100vw;
+      background: var(--wm-page);
+      box-shadow: -10px 0 36px rgba(0, 0, 0, 0.22), -1px 0 0 var(--wm-divider);
+      display: flex;
+      flex-direction: column;
+      transform: translate3d(100%, 0, 0);
+      transition: transform 280ms var(--ease-out);
+    }
+    .app-shell.drawer-open .proposal-drawer { transform: translate3d(0, 0, 0); }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 20px 12px;
+      flex-shrink: 0;
+    }
+
+    .drawer-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--wm-muted);
+    }
+    .drawer-kicker img { width: 16px; height: 16px; border-radius: 4px; object-fit: contain; }
+
+    .drawer-nav { display: inline-flex; align-items: center; gap: 4px; }
+
+    .drawer-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      color: var(--wm-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-icon-btn:hover { background: var(--wm-soft-hover); color: var(--wm-heading); }
+    .drawer-icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 4px 22px 24px;
+    }
+
+    .drawer-status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .drawer-status-line.urgent { color: var(--dot-urgent); }
+    .drawer-status-line.approval { color: var(--dot-approval); }
+    .drawer-status-line.done { color: var(--wm-success); }
+
+    .drawer-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 680;
+      color: var(--wm-heading);
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+
+    .decision-surface {
+      background: var(--wm-field);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .decision-question {
+      margin: 0 0 10px;
+      font-size: 14.5px;
+      font-weight: 630;
+      color: var(--wm-heading);
+    }
+
+    .decision-dl {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 7px 10px;
+      margin: 0;
+      font-size: 13px;
+    }
+    .decision-dl dt { color: var(--wm-muted); margin: 0; }
+    .decision-dl dd { margin: 0; color: var(--wm-ink); }
+    .decision-dl dd.strong { color: var(--wm-heading); font-weight: 560; }
+
+    .section-label {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--wm-muted);
+    }
+
+    .draft-excerpt {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.72;
+      color: var(--wm-heading);
+      white-space: pre-line;
+    }
+
+    .score-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .score-hint { font-size: 12px; color: var(--wm-muted); }
+
+    .score-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: var(--wm-field);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+
+    .score-btn {
+      height: 36px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--wm-ink);
+      transition: background 120ms ease, color 120ms ease;
+    }
+    .score-btn:hover { background: var(--wm-soft-hover); color: var(--wm-heading); }
+    .score-btn[aria-pressed="true"] {
+      background: var(--wm-selected);
+      color: var(--wm-heading);
+      font-weight: 680;
+      text-decoration: underline;
+      text-underline-offset: 0.35em;
+    }
+
+    .remark-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--wm-field);
+      font-size: 13px;
+      color: var(--wm-ink);
+      margin-bottom: 10px;
+    }
+    .remark-toggle:hover { background: var(--wm-soft-hover); }
+
+    .remark-area {
+      display: none;
+      width: 100%;
+      min-height: 70px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 0;
+      background: var(--wm-field);
+      font-size: 13px;
+      color: var(--wm-heading);
+      resize: vertical;
+      margin-bottom: 12px;
+    }
+    .remark-area.open { display: block; }
+
+    .drawer-foot {
+      padding: 12px 22px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      background: var(--wm-page);
+      border-top: 1px solid var(--wm-divider);
+    }
+
+    .btn-primary {
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 9px;
+      background: var(--wm-primary-bg);
+      color: var(--wm-primary-fg);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background 140ms ease;
+    }
+    .btn-primary:hover { background: var(--wm-primary-hover); }
+
+    .btn-danger-ghost {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      color: var(--wm-danger);
+      font-size: 13.5px;
+      font-weight: 560;
+    }
+    .btn-danger-ghost:hover { background: var(--wm-soft-hover); }
+
+    .btn-quiet {
+      margin-left: auto;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 9px;
+      color: var(--wm-muted);
+      font-size: 12.5px;
+    }
+    .btn-quiet:hover { background: var(--wm-soft-hover); color: var(--wm-heading); }
+
+    /* Mobile quick tap strip */
+    .mobile-approval-strip {
+      display: none;
+      width: 100%;
+      align-self: stretch;
+      padding: 2px 14px 8px;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .mobile-approval-strip::-webkit-scrollbar { display: none; }
+
+    .mobile-matter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 8px;
+      background: var(--wm-field);
+      font-size: 12px;
+      color: var(--wm-heading);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mobile-matter-btn:hover { background: var(--wm-soft-hover); }
+
+    @media (max-width: 900px) {
+      .topbar {
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        gap: 8px 10px;
+        padding: 12px 14px 6px;
+      }
+      .top-tools { gap: 2px; }
+      .tool-btn { padding: 0 7px; height: 30px; font-size: 12px; }
+      @media (max-width: 520px) {
+        .tool-btn span { display: none; }
+        .tool-btn { width: 32px; padding: 0; justify-content: center; }
+      }
+      .filter-strip {
+        grid-column: 1 / -1;
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        justify-content: flex-start;
+      }
+      .brand-sub { display: none; }
+      .app-shell.drawer-open .orbital-stage,
+      .app-shell.drawer-open .composer-wrap { transform: none; }
+      .hero-greeting { display: none; }
+      .hero-caption { bottom: 6px; }
+      .hero-legend-inline { gap: 10px; font-size: 11px; }
+      .mobile-approval-strip { display: flex; }
+      .composer-wrap { padding: 4px 14px 12px; }
+      .footnote-hint { display: none; }
+      .node-popover {
+        left: 12px !important;
+        right: 12px !important;
+        top: 6px !important;
+        width: auto;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="space">
+  <div class="app-shell" id="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-lockup">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 128 128">
+            <rect x="34" y="34" width="22" height="60" rx="11" fill="#FFFFFF"/>
+            <rect x="72" y="34" width="22" height="60" rx="11" fill="#FFFFFF"/>
+          </svg>
+        </span>
+        <span class="brand-name">We Media</span>
+        <span class="brand-sub">CEO 星环管家</span>
+      </div>
+
+      <nav class="filter-strip" aria-label="事项筛选">
+        <button class="filter-tab" type="button" data-filter="all" aria-pressed="true">
+          全部事项 <span class="filter-count" id="cnt-all">0</span>
+        </button>
+        <button class="filter-tab" type="button" data-filter="approval" aria-pressed="false">
+          <span class="filter-dot approval" aria-hidden="true"></span>
+          待审批 <span class="filter-count" id="cnt-approval">0</span>
+        </button>
+        <button class="filter-tab" type="button" data-filter="urgent" aria-pressed="false">
+          <span class="filter-dot urgent" aria-hidden="true"></span>
+          优先处理 <span class="filter-count" id="cnt-urgent">0</span>
+        </button>
+        <button class="filter-tab" type="button" data-filter="brands" aria-pressed="false">
+          聚焦品牌环
+        </button>
+      </nav>
+
+      <div class="top-tools">
+        <button class="tool-btn" id="btn-theme" type="button" aria-pressed="true" title="切换深空宇宙 / Codex 浅白背景">
+          <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="theme-label">深空</span>
+        </button>
+        <button class="tool-btn" id="btn-cruise" type="button" aria-pressed="true" title="自动巡航点亮高优事项">
+          <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          <span id="cruise-label">巡航中</span>
+        </button>
+        <button class="tool-btn" id="btn-motion" type="button" aria-pressed="false" title="暂停星环微动">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-24 12 12)"/></svg>
+          <span>静帧</span>
+        </button>
+        <button class="tool-btn" id="btn-reset" type="button" title="恢复全部初始待审红点">
+          <svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4.8 9A8 8 0 0 1 18.5 6L20 7M4 17v-5h5m10.2 3A8 8 0 0 1 5.5 18L4 17"/></svg>
+          <span>重置</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Orbital Canvas Stage -->
+    <main class="stage-wrap">
+      <div class="orbital-stage" id="orbital-stage">
+        <canvas id="orbital-canvas" aria-label="We Media 星环与事项星云画布"></canvas>
+
+        <!-- OpenRouter-style Floating Popover -->
+        <aside class="node-popover" id="node-popover" role="region" aria-live="polite" aria-label="当前聚焦节点详情">
+          <div class="pop-head">
+            <div class="pop-source">
+              <img id="pop-icon" alt="" src="">
+              <span id="pop-hub-name"></span>
+            </div>
+            <span class="pop-state" id="pop-state">
+              <span class="pop-state-dot" aria-hidden="true"></span>
+              <span id="pop-state-text"></span>
+            </span>
+          </div>
+          <h3 class="pop-title" id="pop-title"></h3>
+          <p class="pop-desc" id="pop-desc"></p>
+          <div class="pop-meta-row">
+            <span class="pop-meta-left" id="pop-meta"></span>
+            <button class="pop-action-btn" id="pop-cta" type="button"></button>
+          </div>
+        </aside>
+
+        <!-- Concentrated Title & Subtle Legend tucked cleanly below nebula -->
+        <div class="hero-caption">
+          <h1 class="hero-greeting" id="hero-greeting">晚上好</h1>
+          <div class="hero-legend-inline" aria-label="事项点大小与颜色说明">
+            <span class="lg-item"><i class="lg-dot urgent"></i>紧急处理（红灯闪烁）</span>
+            <span class="lg-item"><i class="lg-dot approval"></i>待我审批（常亮大红点）</span>
+            <span class="lg-item"><i class="lg-dot active"></i>进行中</span>
+            <span class="lg-item"><i class="lg-dot radar"></i>选题 / 声量微粒</span>
+            <span class="lg-item"><i class="lg-dot done"></i>已通过</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mobile quick tap strip for red approval items -->
+      <div class="mobile-approval-strip" id="mobile-strip" aria-label="待处理与待审批快捷列表"></div>
+    </main>
+
+    <!-- Bottom Minimal Composer -->
+    <section class="composer-wrap" aria-label="管家任务输入框">
+      <div class="replace-guard" id="replace-guard" role="alert">
+        <span>输入框已有手写内容，是否用所选任务替换？</span>
+        <span class="replace-guard-actions">
+          <button type="button" class="cancel-btn" id="guard-cancel">保留原稿</button>
+          <button type="button" class="confirm-btn" id="guard-confirm">确认替换</button>
+        </span>
+      </div>
+      <div class="composer-box">
+        <label class="sr-only" for="composer-input">输入任务指令</label>
+        <textarea id="composer-input" class="composer-input" rows="1" placeholder="点一颗红点直接审稿，点品牌或平台图标发起新任务，或直接告诉我你想做什么..."></textarea>
+        <button id="send-btn" class="send-btn" type="button" disabled aria-label="发送离线演示指令">
+          <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="composer-footnote" id="composer-footnote">
+        <span class="footnote-hint">
+          <span>内环自有品牌 · 外环内容平台 · 周围星簇承载真实事项</span>
+          <button type="button" id="btn-prev-red">← 上一红点</button>
+          <button type="button" id="btn-next-red">下一红点 →</button>
+        </span>
+        <span class="live-toast" id="live-toast" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <!-- Proposal Approval Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="proposal-drawer" id="proposal-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head">
+        <div class="drawer-kicker">
+          <img id="drawer-icon" alt="" src="">
+          <span id="drawer-kicker-text"></span>
+        </div>
+        <div class="drawer-nav">
+          <button class="drawer-icon-btn" id="drawer-prev" type="button" title="上一条待审" aria-label="上一条待审">
+            <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="drawer-icon-btn" id="drawer-next" type="button" title="下一条待审" aria-label="下一条待审">
+            <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <button class="drawer-icon-btn" id="drawer-close" type="button" title="关闭 (Esc)" aria-label="关闭审批面板">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <div class="drawer-status-line" id="drawer-status-line">
+          <span class="pop-state-dot" aria-hidden="true"></span>
+          <span id="drawer-status-text"></span>
+        </div>
+        <h2 class="drawer-title" id="drawer-title"></h2>
+
+        <div class="decision-surface">
+          <p class="decision-question" id="drawer-question"></p>
+          <dl class="decision-dl">
+            <dt>推荐依据</dt>
+            <dd id="drawer-evidence"></dd>
+            <dt>管家建议</dt>
+            <dd class="strong" id="drawer-advice"></dd>
+            <dt>操作后果</dt>
+            <dd id="drawer-consequence"></dd>
+          </dl>
+        </div>
+
+        <p class="section-label">内容摘录</p>
+        <div class="draft-excerpt" id="drawer-excerpt"></div>
+
+        <div class="score-header">
+          <span class="section-label" style="margin:0;">内容评分</span>
+          <span class="score-hint" id="score-hint">4 分 · 可通过</span>
+        </div>
+        <div class="score-bar" id="score-bar" role="group" aria-label="内容评分 1 到 5 分">
+          <button class="score-btn" type="button" data-score="1" aria-pressed="false">1</button>
+          <button class="score-btn" type="button" data-score="2" aria-pressed="false">2</button>
+          <button class="score-btn" type="button" data-score="3" aria-pressed="false">3</button>
+          <button class="score-btn" type="button" data-score="4" aria-pressed="true">4</button>
+          <button class="score-btn" type="button" data-score="5" aria-pressed="false">5</button>
+        </div>
+
+        <button class="remark-toggle" type="button" id="remark-toggle" aria-expanded="false">
+          <span id="remark-toggle-label">可选反馈 · 补充修改意见</span>
+          <span>展开</span>
+        </button>
+        <textarea class="remark-area" id="remark-area" placeholder="例如：开场第 3 秒节奏再利落一点，去掉多余字幕..."></textarea>
+      </div>
+
+      <div class="drawer-foot">
+        <button class="btn-primary" id="btn-approve" type="button">通过审核</button>
+        <button class="btn-danger-ghost" id="btn-reject" type="button">退回修改</button>
+        <button class="btn-quiet" id="btn-to-chat" type="button">带入对话追问</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+  (() => {
+    const MARKS = './nebula/marks/';
+
+    // Calibrated celestial Keplerian differential orbital speeds:
+    // Ring 1 (Inner Brands): calm gravitational glide (~46.5s/lap, ~22 px/s)
+    // Ring 2 (Outer Platforms): majestic slow counter-drift (~165s/lap, ~12 px/s -> ~3.6x angular / ~1.85x visual speed contrast)
+    const RINGS = [
+      { id: 1, rxBase: 162, ryBase: 108, speed: 0.000135, tilt: -0.06 },
+      { id: 2, rxBase: 318, ryBase: 206, speed: -0.000038, tilt: -0.06 }
+    ];
+
+    // Luminous sparks matched to each ring's serene differential rhythm
+    const RING_SPARKS = [
+      { ringIdx: 0, offset: 0.4, speed: 0.00046, len: 0.30 },
+      { ringIdx: 0, offset: 3.55, speed: 0.00046, len: 0.25 },
+      { ringIdx: 1, offset: 1.1, speed: -0.00016, len: 0.19 },
+      { ringIdx: 1, offset: 3.2, speed: -0.00016, len: 0.17 },
+      { ringIdx: 1, offset: 5.3, speed: -0.00016, len: 0.15 },
+      { ringIdx: 2, offset: 2.1, speed: 0.00010, len: 0.14 },
+      { ringIdx: 2, offset: 5.2, speed: 0.00010, len: 0.14 }
+    ];
+
+    // Helper hex -> rgba
+    function hexToRgba(hex, alpha) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16);
+      const g = parseInt(h.slice(2, 4), 16);
+      const b = parseInt(h.slice(4, 6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    const INITIAL_HUBS = [
+      // === Ring 1: 4 HUGE Hero Brand Medallions ===
+      {
+        id: 'botstudio', name: 'BotStudio', kind: 'brand', ring: 1, angle: -0.52,
+        icon: MARKS + 'botstudio.png', accent: '#2563EB', dustCount: 11,
+        createPrompt: '为 BotStudio 策划三个产品选题，每个都从创作者的真实痛点出发，附上标题和演示思路。',
+        matters: [
+          {
+            id: 'm-bs-1', status: 'approval', title: '6 个让人上头的桌面微交互细节',
+            platform: 'YouTube', summary: '横屏首映成片已就绪，待确认前 5 秒开场钩子。',
+            question: '这版开场 5 秒够直接抓住桌面效率工具用户吗？',
+            evidence: '已整合三视角联动、消息流转、实时换肤与边缘停靠 6 组真实录屏片段，时长 52 秒。',
+            advice: '整体质感在线，建议保留纯白开场，把第 3 个片段提前到 00:08 增强节奏。',
+            consequence: '通过后仅记录审核评分并进入待排期清单，正式发布仍需你单独确认。',
+            excerpt: '【00:00–00:05】桌面切回纯白，无多余旁白，三连清脆点击声带出三视角实时联动。\n【00:05–00:18】一句话交代任务，卡片平滑展开与收束，把复杂流程藏在极简留白之下。',
+            chatPrompt: '针对「6 个让人上头的桌面微交互细节」这版 YouTube 稿件，把前 5 秒改得更克制紧凑。'
+          },
+          {
+            id: 'm-bs-2', status: 'approval', title: '一人公司如何用极简工作台管住全天节奏',
+            platform: '微信公众号', summary: '图文终稿已排版，待核对配图顺序与收尾引流句。',
+            question: '这篇长文适合作为本周四晚间的头条推送吗？',
+            evidence: '全文 1,680 字，配 4 张低对比实景图，阅读预估 4 分钟，不含工程术语。',
+            advice: '第二段结尾可以加一句对比金句，帮助读者一眼记住“先读议案再拍板”。',
+            consequence: '通过后保存审核状态，不会自动推送或群发公众号。',
+            excerpt: '大多数人缺的不是更多工具，而是一个能让你安静做决定的地方。\n当十几个窗口同时闪烁时，真正稀缺的是把复杂消化在后台、只把关键问题递到你眼前的秩序感。',
+            chatPrompt: '帮我润色 BotStudio 公众号长文《一人公司如何用极简工作台管住全天节奏》的第二段结尾。'
+          },
+          { id: 'm-bs-3', status: 'active', title: '产品周报 · 第 49 期素材汇总', platform: '内部母稿', summary: '正在整理本周新功能演示镜头与文案草稿。', chatPrompt: '查看 BotStudio 第 49 期产品周报的当前草稿进度。' },
+          { id: 'm-bs-4', status: 'active', title: '双端同步短片分镜迭代', platform: '哔哩哔哩', summary: '正在补录 60fps 桌面端高帧操作素材。', chatPrompt: '列出 BotStudio 双端同步短片还缺哪两个补拍镜头。' },
+          { id: 'm-bs-5', status: 'radar', title: 'YouTube 评论区：多工作区切换讨论', platform: 'YouTube', summary: '发现 3 位海外创作者询问轻量桌面协作方案。', chatPrompt: '整理 YouTube 评论区里关于多工作区切换的 3 条真实讨论原文。' },
+          { id: 'm-bs-6', status: 'radar', title: 'X 讨论线索：极简 UI 配色收藏', platform: 'X', summary: '多位设计师点赞中性灰低对比工作台设计。', chatPrompt: '基于 X 上关于极简配色的讨论，为 BotStudio 提炼一条分享串文角度。' }
+        ]
+      },
+      {
+        id: 'watchpaw', name: 'WatchPaw', kind: 'brand', ring: 1, angle: 0.92,
+        icon: MARKS + 'watchpaw.png', accent: '#E11D48', dustCount: 10,
+        createPrompt: '给 WatchPaw 写一条 30 秒的温暖养宠短视频脚本，突出星云管家与无感长期记忆。',
+        matters: [
+          {
+            id: 'm-wp-1', status: 'urgent', title: '今晚 20:00 排期 · 30 秒星云脚本待定稿',
+            platform: '小红书', summary: '距离今晚黄金档仅剩 1 小时，竖屏脚本与结尾字卡急需拍板。',
+            question: '这版 30 秒竖屏钩子，确认立刻进入配音出片赶今晚 20:00 档吗？',
+            evidence: '前 2 秒用真实橘猫跳上阳台窗台画面起手，中段接星云管家点亮与一句改账单实录。',
+            advice: '节奏很温暖，建议把结尾字卡精简到 8 个字：“说出牵挂，它都记得”，立刻拍板即可赶上黄金时段。',
+            consequence: '通过后立即进入配音与剪辑队列，正式发布前仍由你最终确认。',
+            excerpt: '【00:00–00:03】清晨逆光，橘猫轻跃窗台张望；轻柔心跳停顿。\n【00:03–00:12】手点亮屏幕，毛孩子居于星云中央，饮水、体重、记账轻盈环绕。\n【00:12–00:24】随口一句“刚才那笔猫粮改成 35 元”，卡片原位确认改好。',
+            chatPrompt: '把 WatchPaw 30 秒小红书脚本的结尾字卡改成「说出牵挂，它都记得」，顺手核对全片字数。'
+          },
+          {
+            id: 'm-wp-2', status: 'approval', title: '多宠家庭照护日历图文轮播（6 图）',
+            platform: 'Instagram', summary: '和纸白与赤陶色 6 张图文卡片已生成，待终审。',
+            question: '第 4 张关于“无摄像头也能用”的表达够清晰吗？',
+            evidence: '已统一采用官方和纸白 #FBF9F7 与窑烧赤陶 #BD5335 视觉规范。',
+            advice: '图文克制耐看，建议第 1 张封面大字再放大 12% 增强信息流停驻率。',
+            consequence: '通过后锁定当前版本供后续排期使用。',
+            excerpt: 'Slide 1：养两只猫以后，我终于不再靠备忘录记驱虫和买粮。\nSlide 4：哪怕家里还没装摄像头，多宠日历、体重趋势与成长档案同样顺手。',
+            chatPrompt: '帮我微调 WatchPaw Instagram 轮播图第 1 张封面的主标题，使其更有停驻感。'
+          },
+          { id: 'm-wp-3', status: 'active', title: '每日 15 秒萌宠高光剪辑模板', platform: '视频号', summary: '正在对齐配音与轻快背景音乐卡点。', chatPrompt: '查看 WatchPaw 每日 15 秒萌宠高光模板的最新配音节奏。' },
+          { id: 'm-wp-4', status: 'active', title: '旧手机变看护镜头指南', platform: '知乎', summary: '草稿完成 80%，待补充两张实拍场景图。', chatPrompt: '为 WatchPaw《旧手机变看护镜头指南》补一段新手三步上手摘要。' },
+          { id: 'm-wp-5', status: 'radar', title: '小红书热议：出差两天怎么看猫饮水', platform: '小红书', summary: '检测到高共鸣养猫提问，可做真实经验分享。', chatPrompt: '围绕「出差两天怎么观察猫咪饮水」为 WatchPaw 拟一篇不带硬广的干货笔记。' }
+        ]
+      },
+      {
+        id: 'edgedeck', name: 'EdgeDeck', kind: 'brand', ring: 1, angle: 2.58,
+        icon: MARKS + 'edgedeck.svg', accent: '#0284C7', dustCount: 9,
+        createPrompt: '为 EdgeDeck 写一篇 Mac 效率新手教程，从一个日常多窗口场景出发，演示三个丝滑边缘操作。',
+        matters: [
+          {
+            id: 'm-ed-1', status: 'approval', title: '边缘停靠 15 秒丝滑演示短片',
+            platform: '抖音', summary: 'Mac 顶栏与刘海屏丝滑呼出片段已剪完，待审阅。',
+            question: '15 秒只讲“靠边一滑立刻呼出常用工具”会不会信息太少？',
+            evidence: '实测单点动作短片完播率明显高于功能大杂烩，画质清晰无噪点。',
+            advice: '少即是多，建议只保留 2 句大字卡，把视觉重心完全留给丝滑呼出动画。',
+            consequence: '通过后进入待排期列表，不执行自动上传。',
+            excerpt: '【00:00–00:04】鼠标轻触屏幕边缘，工具坞如液态玻璃般悄然滑出。\n【00:04–00:11】一键切屏、查剪贴板、换壁纸皮肤，全程不打断手头窗口。',
+            chatPrompt: '给 EdgeDeck 这条 15 秒抖音演示短片写两句 6 字以内的利落屏幕大字卡。'
+          },
+          { id: 'm-ed-2', status: 'active', title: '竞品差异观察与卖点提炼', platform: '市场调研', summary: '已整理 4 款同赛道 Mac 效率工具公开反馈。', chatPrompt: '总结 EdgeDeck 对比同类 Mac 边缘效率工具最打动用户的三个瞬间。' },
+          { id: 'm-ed-3', status: 'active', title: '4K 60fps 皮肤切换样片', platform: '哔哩哔哩', summary: '正在精选 5 套高颜值主题录制对比镜头。', chatPrompt: '从 EdgeDeck 主题库里挑 5 套视觉反差最强的皮肤，排一个 20 秒切换顺序。' },
+          { id: 'm-ed-4', status: 'radar', title: 'X 讨论：macOS 刘海区还能怎么玩', platform: 'X', summary: '多条高赞帖正在讨论 MacBook 顶部互动交互。', chatPrompt: '看看 X 上关于 macOS 刘海区交互的讨论，给 EdgeDeck 起草一条自然回复。' }
+        ]
+      },
+      {
+        id: 'contextstudio', name: 'ContextStudio', kind: 'brand', ring: 1, angle: -2.22,
+        icon: MARKS + 'contextstudio.svg', accent: '#7C3AED', dustCount: 9,
+        createPrompt: '为 ContextStudio 写一篇入门图文，用一个真实整理资料的日常场景展示从杂乱到清晰的过程。',
+        matters: [
+          {
+            id: 'm-cs-1', status: 'approval', title: '资料太散怎么办？3 步建好可回溯知识流',
+            platform: '哔哩哔哩', summary: '60 秒实操分镜与旁白初稿已完成，待审。',
+            question: '用“读书小组整理摘录”作为入门案例是否足够直观？',
+            evidence: '全片避免技术名词，聚焦“保留书名、页码与原文出处”的真实痛点。',
+            advice: '案例接地气且易复现，建议中段给一个改前/改后对比静帧停顿 2 秒。',
+            consequence: '通过后进入录屏制作阶段，不对外发布。',
+            excerpt: '整理资料最累的不是记下来，而是两周后你再也找不回那句话出自哪一页。\n把出处、版本和上下文留在原地，下次打开直接接上思路。',
+            chatPrompt: '给 ContextStudio 的 60 秒 B 站入门脚本补一个 2 秒的改前/改后视觉对比镜头。'
+          },
+          { id: 'm-cs-2', status: 'active', title: '周末城市骑行专题 · 路线核对样例', platform: '微信公众号', summary: '待补充起点地标与补水点路线图。', chatPrompt: '帮我为《沿江慢骑，去风里找回周末》补齐起点地标与两处补水点说明。' },
+          { id: 'm-cs-3', status: 'radar', title: 'YouTube 提问：多人整理笔记怎么留出处', platform: 'YouTube', summary: '高相关求助评论，已标为优先观察。', chatPrompt: '查看 YouTube 上关于多人整理读书笔记的提问，拟一条真诚实用的解答。' }
+        ]
+      },
+
+      // === Ring 2: 12 Substantial Content Platform Medallions (Tightly Arranged) ===
+      {
+        id: 'wechat', name: '微信公众号', kind: 'platform', ring: 2, angle: -1.32,
+        icon: MARKS + 'wechat.png', accent: '#10B766', dustCount: 8,
+        createPrompt: '帮我检查最新一篇微信公众号草稿，列出排版、标题与首图还需要优化的地方。只检查，不发表。',
+        matters: [
+          {
+            id: 'm-wx-1', status: 'urgent', title: '正式发表等待管理员扫码确认',
+            platform: '微信公众号', summary: '草稿已通过检查，需本人在微信完成最后一步安全确认。',
+            question: '是否准备现在由你本人打开微信完成管理员确认？',
+            evidence: '标题、配图、正文事实与格式均已核验无误，当前安全拦截等待人工授权。',
+            advice: '确认无误后再由你本人扫码放行；如需修改正文，先点「退回修改」。',
+            consequence: '本离线演示不会弹出真实二维码或触发公众号群发。',
+            excerpt: '待发表草稿：《沿江慢骑，去风里找回周末》\n状态：预审通过 · 等待管理员本人扫码确认（最后一步始终由人把关）。',
+            chatPrompt: '帮我再次核对微信公众号待发表草稿《沿江慢骑，去风里找回周末》的摘要与封面图。'
+          },
+          { id: 'm-wx-2', status: 'active', title: '周四晚 20:00 排期占位', platform: '微信公众号', summary: '黄金时段已预留，等待终稿入槽。', chatPrompt: '查看本周微信公众号已预留的发布黄金时段。' },
+          { id: 'm-wx-3', status: 'radar', title: '历史爆款标题结构复盘', platform: '微信公众号', summary: '近 30 天高打开率文章开头节奏摘要。', chatPrompt: '总结近 30 天微信公众号打开率最高的 3 种标题句式。' }
+        ]
+      },
+      {
+        id: 'kuaishou', name: '快手', kind: 'platform', ring: 2, angle: -0.78,
+        icon: MARKS + 'kuaishou.ico', accent: '#FF6A00', dustCount: 6,
+        createPrompt: '把最新产品演示拆解成通俗直观的竖屏步骤短片，每个镜头只讲清一个动作。',
+        matters: [
+          {
+            id: 'm-ks-1', status: 'urgent', title: '内容适配受阻 · 缺少竖屏精剪版',
+            platform: '快手', summary: '当前仅有 16:9 横屏母片，需你拍板切竖屏或暂缓本期投放。',
+            question: '是否立刻把横屏母片重裁为 9:16 竖屏特写版，还是先跳过本期快手？',
+            evidence: '直接上传横屏视频在快手竖屏流里画面占比过小，建议单独重构竖屏焦点。',
+            advice: '优先点「通过审核」授权生成 9:16 竖屏特写初稿，生成后再由你二次把关。',
+            consequence: '确认后仅进入本地重剪队列，不会直接发往快手账号。',
+            excerpt: '受阻任务：BotStudio 桌面微交互演示（快手版）\n原因：缺少 9:16 竖屏特写画面，系统已自动拦截并提请人工决策。',
+            chatPrompt: '把 BotStudio 横屏演示重构成一版适合快手的 9:16 竖屏特写分镜。'
+          },
+          { id: 'm-ks-2', status: 'radar', title: '实操类短片节奏观察', platform: '快手', summary: '记录了 3 个开篇直入主题的展示结构。', chatPrompt: '为快手整理一个“直接看效果再讲做法”的 20 秒脚本框架。' }
+        ]
+      },
+      {
+        id: 'youtube', name: 'YouTube', kind: 'platform', ring: 2, angle: -0.22,
+        icon: MARKS + 'youtube.png', accent: '#E53935', dustCount: 10,
+        createPrompt: '根据最近一期产品演示视频，为 YouTube 设计三个能在前五秒留住海外观众的英文开场与封面方案。',
+        matters: [
+          {
+            id: 'm-yt-1', status: 'approval', title: '英文首映封面 A/B 两版终选',
+            platform: 'YouTube', summary: '极简白底版 vs 深色特写版已出图，待选定主封面。',
+            question: '海外科技频道首页推荐流里，选白底极简版还是深色聚焦版？',
+            evidence: 'A 版采用纯白留白 + 单行 4 词标题；B 版强调星环特写与高对比图标。',
+            advice: '推荐 A 版（纯白留白），在深色为主的科技区信息流里反差最强、辨识度最高。',
+            consequence: '确认后锁定封面方案，不直接上传修改线上视频。',
+            excerpt: '方案 A：纯白画布中央悬浮星环局部，左上角极简大字 "One calm desk."\n方案 B：柔和浅灰景深衬托星云与手机双端同框，底部留白标注品牌名。',
+            chatPrompt: '把 YouTube 英文封面方案 A 的标题再给三个 3–4 词的备选表达。'
+          },
+          { id: 'm-yt-2', status: 'active', title: '双语字幕时间轴精修', platform: 'YouTube', summary: '中英文字幕断句已校对 90%。', chatPrompt: '检查最新一期 YouTube 视频的英文字幕断句是否自然口语化。' },
+          { id: 'm-yt-3', status: 'radar', title: '声量观察：4 个视频 164 条评论抽样', platform: 'YouTube', summary: '已归类出 6 个高频用户真实诉求。', chatPrompt: '展示 YouTube 评论抽样里最值得回复的 3 个真实用户问题。' }
+        ]
+      },
+      {
+        id: 'channels', name: '视频号', kind: 'platform', ring: 2, angle: 0.30,
+        icon: MARKS + 'wechat-channels.png', accent: '#E8832A', dustCount: 6,
+        createPrompt: '把本周品牌动态整理成一段 35 秒的视频号口播脚本，语气像朋友面对面分享。',
+        matters: [
+          { id: 'm-ch-1', status: 'active', title: '周日午后温情养宠短片备选', platform: '视频号', summary: '已完成配乐与字幕排布，待入审。', chatPrompt: '预览本周日视频号备选短片的标题与文案。' },
+          { id: 'm-ch-2', status: 'radar', title: '熟人社交转发金句库', platform: '视频号', summary: '收集适合引发好友转发的克制结尾句。', chatPrompt: '为视频号结尾写 3 句不煽情但让人想转发给朋友的短句。' }
+        ]
+      },
+      {
+        id: 'xiaohongshu', name: '小红书', kind: 'platform', ring: 2, angle: 0.84,
+        icon: MARKS + 'xiaohongshu.png', accent: '#F43558', dustCount: 9,
+        createPrompt: '把最近一篇长文母稿改写成一篇真实生活感的小红书图文笔记，给三个标题和首图建议。',
+        matters: [
+          {
+            id: 'm-xhs-1', status: 'approval', title: '极简 Codex 灰四套配色合集笔记',
+            platform: '小红书', summary: '4 张实景对比图 + 分享文案已备好，待审阅。',
+            question: '这篇配色灵感笔记，可以直接定稿进草稿箱吗？',
+            evidence: '展示 Codex 灰、雾蓝灰、亚麻灰、鼠尾草灰实测对比，无营销味，自然分享。',
+            advice: '视觉质感极强，建议首图直接用「四套浅灰一字排开」的纯净对比图。',
+            consequence: '通过后仅标记可入草稿箱，不会直接公开发布。',
+            excerpt: '标题：原来耐看的软件配色，秘密是把选中背景的色偏降到 1。\n正文：以前总觉得浅色界面容易发灰发脏，后来拆了四个色板才发现，把底色明度差拉开极克制的一小步，文字瞬间就呼吸起来了。',
+            chatPrompt: '为这篇小红书「Codex 灰配色」笔记再拟 3 个自然不标题党的备选标题。'
+          },
+          { id: 'm-xhs-2', status: 'active', title: '养宠好物生活感图文排版', platform: '小红书', summary: '正在调整 3:4 竖图留白与字体比例。', chatPrompt: '检查小红书养宠图文草稿的首图文字是否过于拥挤。' },
+          { id: 'm-xhs-3', status: 'radar', title: '本周热搜：桌面极简美学', platform: '小红书', summary: '桌面搭建与效率审美笔记互动走高。', chatPrompt: '结合「桌面极简美学」趋势，给小红书拟 2 个实拍结合界面的图文点子。' }
+        ]
+      },
+      {
+        id: 'zhihu', name: '知乎', kind: 'platform', ring: 2, angle: 1.38,
+        icon: MARKS + 'zhihu.png', accent: '#1772F6', dustCount: 6,
+        createPrompt: '从近期用户真实困惑里挑三个值得写透的问题，起草结构清晰的知乎回答提纲。',
+        matters: [
+          { id: 'm-zh-1', status: 'active', title: '回答草稿：为什么多平台运营容易失控？', platform: '知乎', summary: '逻辑骨架完成，待补两张真实界面对比图。', chatPrompt: '继续完善知乎回答《为什么多平台运营容易失控》的第二部分。' },
+          { id: 'm-zh-2', status: 'radar', title: '高关注问题追踪（3 题）', platform: '知乎', summary: '聚焦“一人公司工具流”与“浅色界面审美”。', chatPrompt: '列出知乎上值得回答的 3 个关于一人公司内容流的问题。' }
+        ]
+      },
+      {
+        id: 'x', name: 'X', kind: 'platform', ring: 2, angle: 1.92,
+        icon: MARKS + 'x.png', accent: '#202123', dustCount: 9,
+        createPrompt: '把最新版本亮点整理成四条前后连贯的英文短帖，每条只讲一个用户能立刻感知的价值。',
+        matters: [
+          {
+            id: 'm-x-1', status: 'approval', title: '英文更新串文（4 条）+ 星环动图',
+            platform: 'X', summary: '4 条克制英文 Thread 已写完，配 12 秒星环动图，待审。',
+            question: '第一条 Hook 推文的语气是否够克制、像独立开发者分享？',
+            evidence: '已剔除浮夸宣传词，用真实交互动图直接说话，每条控制在 220 字符以内。',
+            advice: '非常符合 X 科技圈审美，建议第 2 条补充“最终发布始终由人确认”的安全理念。',
+            consequence: '通过后进入待发布草稿，不会自动发推。',
+            excerpt: '1/ Managing 12 content dashboards shouldn’t feel like flying a cockpit.\nWe rebuilt our home screen into one quiet orbital map: brands on the inner ring, platforms on the outer, and red dots only where your decision actually matters.',
+            chatPrompt: '帮我微调这条 X 英文更新串文的第 2 条，自然强调“最后一步永远由人确认”。'
+          },
+          { id: 'm-x-2', status: 'active', title: '演示 GIF 体积压缩与帧率优化', platform: 'X', summary: '保持高清清晰度的同时压进 8MB 内。', chatPrompt: '检查 X 串文配图 GIF 的清晰度与循环衔接点。' },
+          { id: 'm-x-3', status: 'radar', title: '观察名单：5 条相关公开讨论', platform: 'X', summary: '已只读核验原文，1 条属于明确求助。', chatPrompt: '打开 X 观察名单里那条明确求助讨论，帮我起草一条诚恳回复。' }
+        ]
+      },
+      {
+        id: 'xiaoyuzhou', name: '小宇宙', kind: 'platform', ring: 2, angle: 2.44,
+        icon: MARKS + 'xiaoyuzhou.png', accent: '#5D7EC9', dustCount: 5,
+        createPrompt: '根据本周产品思考，起草一期 15 分钟的小宇宙播客单口提纲，含开场、三个故事和收尾。',
+        matters: [
+          { id: 'm-xyz-1', status: 'radar', title: '播客备选：做减法的勇气', platform: '小宇宙', summary: '围绕砍掉多余红点与边框的幕后故事。', chatPrompt: '把「做减法的勇气」整理成一份 12 分钟播客提纲。' },
+          { id: 'm-xyz-2', status: 'radar', title: 'Shownotes 时间轴模板', platform: '小宇宙', summary: '统一简洁章节标注格式。', chatPrompt: '给小宇宙播客整理一份极简 Shownotes 章节模板。' }
+        ]
+      },
+      {
+        id: 'bilibili', name: '哔哩哔哩', kind: 'platform', ring: 2, angle: 2.94,
+        icon: MARKS + 'bilibili.svg', accent: '#00A1D6', dustCount: 8,
+        createPrompt: '把最近的产品演示拆成一条 60 秒 B 站节奏短片，按时间列出画面、字卡与口播。',
+        matters: [
+          { id: 'm-bi-1', status: 'active', title: '设计哲学拆解：为什么极简更耐看', platform: '哔哩哔哩', summary: '3 分钟中长视频口播稿已完成初版。', chatPrompt: '审阅 B 站《为什么极简界面更耐看》的口播初稿，删掉所有书面腔。' },
+          { id: 'm-bi-2', status: 'active', title: '横屏封面字号与对比度自检', platform: '哔哩哔哩', summary: '确保手机端双列瀑布流一眼看清主标题。', chatPrompt: '帮我给这期 B 站视频封面设计一个 8 字以内的主标题。' },
+          { id: 'm-bi-3', status: 'radar', title: '科技区近期高完播开场参考', platform: '哔哩哔哩', summary: '收录 3 个纯视觉无废话开场结构。', chatPrompt: '参考 B 站科技区高完播开场，重写我们下一期演示片的前 10 秒。' }
+        ]
+      },
+      {
+        id: 'instagram', name: 'Instagram', kind: 'platform', ring: 2, angle: -2.84,
+        icon: MARKS + 'instagram.webp', accent: '#C13584', dustCount: 7,
+        createPrompt: '把品牌美学升级拆成 6 张极简 Instagram 图文轮播，每张配一句凝练英文。',
+        matters: [
+          { id: 'm-ig-1', status: 'active', title: 'Codex Gray 极简色卡 6 图轮播', platform: 'Instagram', summary: '视觉排版已完成，待微调英文注释。', chatPrompt: '润色 Instagram「Codex Gray 色卡轮播」的 6 句英文极简注释。' },
+          { id: 'm-ig-2', status: 'radar', title: 'Reels 极简桌面光影氛围参考', platform: 'Instagram', summary: '收集低饱和自然光桌面拍摄构图。', chatPrompt: '总结 3 个适合 Instagram Reels 的极简桌面拍摄构图。' }
+        ]
+      },
+      {
+        id: 'douyin', name: '抖音', kind: 'platform', ring: 2, angle: -2.32,
+        icon: MARKS + 'douyin.png', accent: '#333842', dustCount: 7,
+        createPrompt: '为产品最新亮点写一条 25 秒竖屏短视频脚本，前 2 秒直接呈现最强视觉反差。',
+        matters: [
+          { id: 'm-dy-1', status: 'active', title: '15 秒极速切换对比竖屏剪辑', platform: '抖音', summary: '正在对齐清脆点击音效与画面切换点。', chatPrompt: '检查抖音 15 秒对比短片的第 2 秒反差镜头是否足够利落。' },
+          { id: 'm-dy-2', status: 'radar', title: '效率工具类黄金发布时段复盘', platform: '抖音', summary: '工作日晚间 19:30–21:00 完播表现更稳。', chatPrompt: '为下周抖音竖屏内容安排两个避开深夜的黄金时段。' }
+        ]
+      },
+      {
+        id: 'github', name: 'GitHub', kind: 'platform', ring: 2, angle: -1.82,
+        icon: MARKS + 'github.ico', accent: '#3B3F46', dustCount: 6,
+        createPrompt: '从本周公开仓库的真实更新里挑出三个对用户最有价值的改进，整理成可读性强的发布说明。',
+        matters: [
+          { id: 'm-gh-1', status: 'active', title: '宣传素材公开仓说明同步', platform: 'GitHub', summary: '同步最新星环原型说明与素材清单。', chatPrompt: '帮我起草一条同步星环原型进公开素材仓的简明更新说明。' },
+          { id: 'm-gh-2', status: 'radar', title: '公开提交里的本周好选题（2 条）', platform: 'GitHub', summary: '发现两处体验细节很适合拍成 15 秒演示。', chatPrompt: '把 GitHub 本周公开提交里最有意思的两个体验改进转成短视频选题。' }
+        ]
+      }
+    ];
+
+    function cloneData() {
+      return INITIAL_HUBS.map(h => ({
+        ...h,
+        matters: h.matters.map(m => ({ ...m, score: 4, remark: '' })),
+        _dust: []
+      }));
+    }
+
+    let hubs = cloneData();
+    let activeFilter = 'all';
+    let cruiseEnabled = true;
+    // Start in Deep Space Cosmos mode + live orbital motion; user can switch to Codex light or freeze anytime
+    let spaceMode = true;
+    let reducedMotion = false;
+    let orbitVelScale = 1;
+    let isPointerInside = false;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let hoveredTarget = null;
+    let cruiseTarget = null;
+    let lastCruiseSwitch = 0;
+    let cruiseIndex = 0;
+    let activeDrawerMatter = null;
+    let pendingReplacePrompt = null;
+    let draftDirty = false;
+    let toastTimer = null;
+
+    const iconCache = new Map();
+    hubs.forEach(h => {
+      if (!h.icon || iconCache.has(h.icon)) return;
+      const img = new Image();
+      img.src = h.icon;
+      iconCache.set(h.icon, img);
+    });
+
+    // DOM refs
+    const appShell = document.getElementById('app-shell');
+    const stageEl = document.getElementById('orbital-stage');
+    const canvas = document.getElementById('orbital-canvas');
+    const ctx = canvas.getContext('2d');
+    const popoverEl = document.getElementById('node-popover');
+    const popIcon = document.getElementById('pop-icon');
+    const popHubName = document.getElementById('pop-hub-name');
+    const popState = document.getElementById('pop-state');
+    const popStateText = document.getElementById('pop-state-text');
+    const popTitle = document.getElementById('pop-title');
+    const popDesc = document.getElementById('pop-desc');
+    const popMeta = document.getElementById('pop-meta');
+    const popCta = document.getElementById('pop-cta');
+
+    const composerInput = document.getElementById('composer-input');
+    const sendBtn = document.getElementById('send-btn');
+    const replaceGuard = document.getElementById('replace-guard');
+    const composerFootnote = document.getElementById('composer-footnote');
+    const liveToast = document.getElementById('live-toast');
+    const mobileStrip = document.getElementById('mobile-strip');
+
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const drawerIcon = document.getElementById('drawer-icon');
+    const drawerKicker = document.getElementById('drawer-kicker-text');
+    const drawerStatusLine = document.getElementById('drawer-status-line');
+    const drawerStatusText = document.getElementById('drawer-status-text');
+    const drawerTitle = document.getElementById('drawer-title');
+    const drawerQuestion = document.getElementById('drawer-question');
+    const drawerEvidence = document.getElementById('drawer-evidence');
+    const drawerAdvice = document.getElementById('drawer-advice');
+    const drawerConsequence = document.getElementById('drawer-consequence');
+    const drawerExcerpt = document.getElementById('drawer-excerpt');
+    const scoreBar = document.getElementById('score-bar');
+    const scoreHint = document.getElementById('score-hint');
+    const remarkToggle = document.getElementById('remark-toggle');
+    const remarkToggleLabel = document.getElementById('remark-toggle-label');
+    const remarkArea = document.getElementById('remark-area');
+
+    // Time-aware greeting
+    const hr = new Date().getHours();
+    document.getElementById('hero-greeting').textContent =
+      hr < 6 ? '夜深了' : hr < 12 ? '早上好' : hr < 18 ? '下午好' : '晚上好';
+
+    // Deterministic seeded PRNG for lush OpenRouter-style starburst micro-dots & real deep-space starfield
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Generate authentic multi-layer deep-space starfield (far cosmic dust + mid stars + subtle bright glint stars)
+    const SPACE_STARS = (() => {
+      const rand = mulberry32(20261213);
+      const tints = ['#FFFFFF', '#DCEBFF', '#BFD8FF', '#FFF3DE', '#E4E9F7'];
+      const stars = [];
+      for (let i = 0; i < 210; i++) {
+        const layer = i < 140 ? 0 : (i < 196 ? 1 : 2);
+        stars.push({
+          nx: rand(),
+          ny: rand(),
+          r: layer === 0 ? (0.45 + rand() * 0.65) : (layer === 1 ? (0.95 + rand() * 0.75) : (1.5 + rand() * 0.7)),
+          baseAlpha: layer === 0 ? (0.18 + rand() * 0.34) : (layer === 1 ? (0.42 + rand() * 0.40) : (0.72 + rand() * 0.25)),
+          twinkleSpeed: 0.0008 + rand() * 0.0024,
+          phase: rand() * Math.PI * 2,
+          driftX: (rand() - 0.5) * 0.0000018,
+          driftY: (rand() - 0.5) * 0.0000012,
+          color: tints[Math.floor(rand() * tints.length)],
+          crossGlint: layer === 2
+        });
+      }
+      return stars;
+    })();
+
+    // Arrange real matter dots + OpenRouter-style radial starburst dust tightly around each large logo
+    function assignMatterGeometry() {
+      hubs.forEach((hub, hIdx) => {
+        const rand = mulberry32(104729 + hIdx * 7919);
+        const hubRadius = hub.kind === 'brand' ? 31 : 22;
+
+        // Fan real clickable matters cleanly around the outward arc & flanks, avoiding brand caption below
+        const n = hub.matters.length;
+        hub.matters.forEach((m, i) => {
+          let a = hub.angle + ((i - (n - 1) * 0.5) * 0.82) + (i % 2 === 0 ? 0.14 : -0.14);
+          // Normalize [0, 2pi)
+          a = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+          // Avoid bottom caption cone for brand hubs
+          if (hub.kind === 'brand' && a > 1.12 && a < 2.02) {
+            a = a < 1.57 ? 0.85 : 2.30;
+          }
+          const baseDist = hubRadius + (
+            m.status === 'urgent' ? 19
+            : m.status === 'approval' ? 18 + (i % 2) * 9
+            : m.status === 'active' ? 22 + (i % 3) * 8
+            : 27 + (i % 3) * 9
+          );
+          m._localAngle = a;
+          m._localDist = baseDist;
+          m._phase = rand() * Math.PI * 2;
+          m._justApprovedAt = 0;
+        });
+
+        // Lush OpenRouter-style starburst ambient micro-dots (gives unmistakable constellation density!)
+        hub._dust = [];
+        const dCount = hub.dustCount || 8;
+        for (let j = 0; j < dCount; j++) {
+          let da = (j / dCount) * Math.PI * 2 + (rand() - 0.5) * 0.42;
+          if (hub.kind === 'brand' && da > 1.18 && da < 1.96) da += 0.9;
+          const dist = hubRadius + 14 + rand() * (hub.kind === 'brand' ? 32 : 24);
+          hub._dust.push({
+            angle: da,
+            dist,
+            r: 1.3 + rand() * 1.4,
+            hasSpoke: rand() > 0.25,
+            phase: rand() * Math.PI * 2
+          });
+        }
+      });
+    }
+    assignMatterGeometry();
+
+    function allMatters() {
+      const list = [];
+      for (const hub of hubs) {
+        for (const matter of hub.matters) list.push({ hub, matter });
+      }
+      return list;
+    }
+
+    function redMatters() {
+      return allMatters().filter(({ matter }) => matter.status === 'urgent' || matter.status === 'approval');
+    }
+
+    function isMatterHighlightedByFilter(hub, matter) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'approval') return matter.status === 'approval';
+      if (activeFilter === 'urgent') return matter.status === 'urgent';
+      if (activeFilter === 'brands') return hub.kind === 'brand';
+      return true;
+    }
+
+    function isHubHighlightedByFilter(hub) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'brands') return hub.kind === 'brand';
+      return hub.matters.some(m => isMatterHighlightedByFilter(hub, m));
+    }
+
+    // Clear, bold SIZE + COLOR hierarchy (tuned for both Deep Space & Light mode)
+    function statusMeta(status) {
+      switch (status) {
+        case 'urgent': return { label: '优先处理', radius: 8.2, color: spaceMode ? '#FF3B3B' : '#D92D20', cta: '立即处理 →', isRed: true };
+        case 'approval': return { label: '待我审批', radius: 6.6, color: spaceMode ? '#FF5555' : '#EF4444', cta: '打开议案 →', isRed: true };
+        case 'active': return { label: '进行中', radius: 3.8, color: spaceMode ? '#94A3B8' : '#52565C', cta: '追问进度 →', isRed: false };
+        case 'done': return { label: '已通过审核', radius: 4.4, color: spaceMode ? '#34D399' : '#2D6B50', cta: '回看记录 →', isRed: false };
+        default: return { label: '声量 / 线索', radius: 2.7, color: spaceMode ? '#64748B' : '#B8BCC2', cta: '填入对话 →', isRed: false };
+      }
+    }
+
+    function showToast(msg) {
+      liveToast.textContent = msg;
+      liveToast.classList.add('show');
+      composerFootnote.classList.add('has-toast');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        liveToast.classList.remove('show');
+        composerFootnote.classList.remove('has-toast');
+      }, 2800);
+    }
+
+    function updateCountersAndMobileStrip() {
+      const list = allMatters();
+      const approvalCnt = list.filter(x => x.matter.status === 'approval').length;
+      const urgentCnt = list.filter(x => x.matter.status === 'urgent').length;
+      document.getElementById('cnt-all').textContent = list.length;
+      document.getElementById('cnt-approval').textContent = approvalCnt;
+      document.getElementById('cnt-urgent').textContent = urgentCnt;
+
+      mobileStrip.innerHTML = '';
+      const reds = redMatters();
+      if (!reds.length) {
+        const doneEl = document.createElement('span');
+        doneEl.className = 'mobile-matter-btn';
+        doneEl.textContent = '✓ 当前待审批与优先事项已全部清零';
+        mobileStrip.appendChild(doneEl);
+        return;
+      }
+      reds.forEach(({ hub, matter }) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mobile-matter-btn';
+        const dot = document.createElement('span');
+        dot.className = `filter-dot ${matter.status}`;
+        const label = document.createElement('span');
+        label.textContent = `${hub.name} · ${matter.title.slice(0, 12)}${matter.title.length > 12 ? '…' : ''}`;
+        btn.append(dot, label);
+        btn.addEventListener('click', () => openDrawer(hub, matter));
+        mobileStrip.appendChild(btn);
+      });
+    }
+    updateCountersAndMobileStrip();
+
+    // HiDPI Retina Canvas Sizing
+    let width = 1200;
+    let height = 640;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resizeCanvas() {
+      const rect = stageEl.getBoundingClientRect();
+      width = Math.max(320, rect.width);
+      height = Math.max(300, rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    let simTime = 0;
+    let lastFrameTs = performance.now();
+
+    function computePositions(nowMs) {
+      const compact = width < 760;
+      const cx = width * 0.5;
+      // Pull concentrated nebula comfortably into center-upper sweet spot so greeting sits right underneath
+      const cy = compact ? height * 0.60 : height * 0.465;
+
+      // Scale concentrated sculptural cluster to viewport smoothly (NEVER sprawling too wide!)
+      const scaleX = compact
+        ? Math.min(0.54, (width - 64) / 760)
+        : Math.min(1.12, Math.max(0.76, Math.min((width - 140) / 860, (height - 135) / 530)));
+      const scaleY = compact ? scaleX * 1.15 : scaleX;
+
+      const ringMeta = RINGS.map(r => ({
+        ...r,
+        rx: r.rxBase * scaleX,
+        ry: r.ryBase * scaleY
+      }));
+
+      // Subtle outermost decorative atmospheric ring for OpenRouter cinema feel
+      const haloRing = { rx: 410 * scaleX, ry: 264 * scaleY, tilt: -0.06 };
+
+      hubs.forEach(hub => {
+        const ring = ringMeta[hub.ring - 1];
+        const theta = hub.angle + simTime * ring.speed;
+        const cosT = Math.cos(ring.tilt);
+        const sinT = Math.sin(ring.tilt);
+        const ux = Math.cos(theta) * ring.rx;
+        const uy = Math.sin(theta) * ring.ry;
+
+        hub._x = cx + ux * cosT - uy * sinT;
+        hub._y = cy + ux * sinT + uy * cosT;
+        const depth = (Math.sin(theta) + 1) * 0.5; // 0 back -> 1 front
+        hub._depth = depth;
+
+        // BIG, jewel-like concentrated logo medallions!
+        const baseSize = hub.kind === 'brand'
+          ? (compact ? 42 : 58)
+          : (compact ? 30 : 42);
+        hub._size = baseSize * (0.93 + depth * 0.14) * Math.min(1.06, Math.max(0.84, scaleX));
+
+        const cScale = compact ? 0.66 : Math.min(1.05, Math.max(0.84, scaleX));
+        const hubOrbitShift = simTime * ring.speed;
+        hub.matters.forEach(m => {
+          const breathe = reducedMotion ? 0 : Math.sin(nowMs * 0.0018 + m._phase) * 1.8;
+          const dist = m._localDist * cScale + breathe;
+          // Subtle organic drift while keeping brand caption band below clear across full 360° orbit
+          let a = m._localAngle + (reducedMotion ? 0 : Math.sin(nowMs * 0.0009 + m._phase) * 0.08);
+          if (hub.kind === 'brand') {
+            const normA = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            if (normA > 1.08 && normA < 2.06) a = normA < 1.57 ? 0.92 : 2.22;
+          }
+          m._x = hub._x + Math.cos(a) * dist * 1.10;
+          m._y = hub._y + Math.sin(a) * dist * 0.90;
+          m._r = statusMeta(m.status).radius * (compact ? 0.84 : 1);
+        });
+
+        hub._dust.forEach(d => {
+          const dist = d.dist * cScale;
+          const a = d.angle + hubOrbitShift * 0.65 + (reducedMotion ? 0 : Math.sin(nowMs * 0.0007 + d.phase) * 0.07);
+          d._x = hub._x + Math.cos(a) * dist * 1.12;
+          d._y = hub._y + Math.sin(a) * dist * 0.88;
+        });
+      });
+
+      return { cx, cy, ringMeta, haloRing, compact, scaleX };
+    }
+
+    function hitTest(x, y) {
+      let bestMatter = null;
+      let bestDist = 16;
+      for (const hub of hubs) {
+        for (const matter of hub.matters) {
+          if (!isMatterHighlightedByFilter(hub, matter) && activeFilter !== 'all') continue;
+          const d = Math.hypot(x - matter._x, y - matter._y);
+          const bias = (matter.status === 'urgent' || matter.status === 'approval') ? 3.5 : 0;
+          if (d < bestDist + bias && d < (bestMatter ? bestDist : 19)) {
+            bestDist = d;
+            bestMatter = { type: 'matter', hub, matter };
+          }
+        }
+      }
+      if (bestMatter) return bestMatter;
+
+      for (const hub of hubs) {
+        const d = Math.hypot(x - hub._x, y - hub._y);
+        if (d <= hub._size * 0.58) {
+          return { type: 'hub', hub };
+        }
+      }
+      return null;
+    }
+
+    let displayedTargetKey = '';
+    function syncPopover(target) {
+      if (!target || appShell.classList.contains('drawer-open')) {
+        popoverEl.classList.remove('visible');
+        displayedTargetKey = '';
+        return;
+      }
+
+      const key = target.type === 'matter'
+        ? `m:${target.matter.id}:${target.matter.status}`
+        : `h:${target.hub.id}`;
+
+      if (key !== displayedTargetKey) {
+        displayedTargetKey = key;
+        popIcon.src = target.hub.icon;
+        popIcon.alt = target.hub.name;
+
+        if (target.type === 'matter') {
+          const { hub, matter } = target;
+          const meta = statusMeta(matter.status);
+          popHubName.textContent = hub.kind === 'brand' && matter.platform && matter.platform !== hub.name
+            ? `${hub.name} · ${matter.platform}`
+            : hub.name;
+          popState.className = `pop-state ${matter.status}`;
+          popStateText.textContent = meta.label;
+          popTitle.textContent = matter.title;
+          popDesc.textContent = matter.summary;
+          popMeta.textContent = meta.isRed ? '需要你拍板确认' : (matter.status === 'done' ? '已记录审核评分' : '点击带入输入框');
+          popCta.textContent = meta.cta;
+          popCta.className = `pop-action-btn${meta.isRed ? ' red' : ''}`;
+          popCta.onclick = (ev) => {
+            ev.stopPropagation();
+            handleTargetActivate(target);
+          };
+        } else {
+          const { hub } = target;
+          const redCnt = hub.matters.filter(m => m.status === 'urgent' || m.status === 'approval').length;
+          popHubName.textContent = hub.kind === 'brand' ? '自有品牌 · 内环' : '内容阵地 · 外环';
+          popState.className = 'pop-state hub';
+          popStateText.textContent = `${hub.matters.length} 项关联事项`;
+          popTitle.textContent = hub.name;
+          popDesc.textContent = redCnt > 0
+            ? `周围亮着 ${redCnt} 颗大红点等待你审批；点品牌图标可直接发起新创作任务。`
+            : '当前队列平稳运行；点击图标可直接围绕该节点起草新任务。';
+          popMeta.textContent = '仅预填草稿，不自动发送';
+          popCta.textContent = '发起新任务 →';
+          popCta.className = 'pop-action-btn';
+          popCta.onclick = (ev) => {
+            ev.stopPropagation();
+            handleTargetActivate(target);
+          };
+        }
+      }
+
+      // Smart outward placement: always sit OUTSIDE both the active hub logo and active dot so big brand logos are never covered!
+      const anchorX = target.type === 'matter' ? target.matter._x : target.hub._x;
+      const anchorY = target.type === 'matter' ? target.matter._y : target.hub._y;
+      const hubX = target.hub._x;
+      const hubClear = target.hub._size * 0.62 + 26;
+      const cardW = 276;
+      const cardH = popoverEl.offsetHeight || 152;
+      const pad = 20;
+
+      const onRightSide = hubX >= width * 0.5;
+      let left = onRightSide
+        ? Math.max(anchorX + 24, hubX + hubClear)
+        : Math.min(anchorX - cardW - 24, hubX - hubClear - cardW);
+      if (left + cardW > width - pad) left = width - cardW - pad;
+      if (left < pad) left = pad;
+
+      let top = anchorY - cardH * 0.46;
+      top = Math.max(14, Math.min(height - cardH - 76, top));
+
+      popoverEl.style.left = `${Math.round(left)}px`;
+      popoverEl.style.top = `${Math.round(top)}px`;
+      popoverEl.classList.add('visible');
+    }
+
+    function pickNextCruiseTarget() {
+      const candidates = allMatters().filter(({ hub, matter }) => isMatterHighlightedByFilter(hub, matter));
+      if (!candidates.length) return null;
+      const reds = candidates.filter(x => x.matter.status === 'urgent' || x.matter.status === 'approval');
+      const pool = reds.length ? reds : candidates;
+      const chosen = pool[cruiseIndex % pool.length];
+      cruiseIndex += 1;
+      return { type: 'matter', hub: chosen.hub, matter: chosen.matter };
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function render(nowMs) {
+      const dt = Math.min(48, nowMs - lastFrameTs);
+      lastFrameTs = nowMs;
+
+      // Smooth physical inertia: rings stay visibly alive across the canvas,
+      // gently braking only when directly hovering an interactive hub/dot or opening the drawer!
+      const targetVel = (reducedMotion || appShell.classList.contains('drawer-open'))
+        ? 0
+        : (hoveredTarget ? 0.05 : 1.0);
+      orbitVelScale += (targetVel - orbitVelScale) * Math.min(1, dt * 0.012);
+      simTime += dt * orbitVelScale;
+
+      const { cx, cy, ringMeta, haloRing, compact, scaleX } = computePositions(nowMs);
+
+      if (cruiseEnabled && !hoveredTarget && !appShell.classList.contains('drawer-open')) {
+        if (!cruiseTarget || nowMs - lastCruiseSwitch > 3800) {
+          cruiseTarget = pickNextCruiseTarget();
+          lastCruiseSwitch = nowMs;
+        }
+      } else if (!cruiseEnabled && !hoveredTarget) {
+        cruiseTarget = null;
+      }
+
+      const activeTarget = hoveredTarget || cruiseTarget;
+      const activeHubId = activeTarget ? activeTarget.hub.id : null;
+      const activeMatterId = activeTarget && activeTarget.type === 'matter' ? activeTarget.matter.id : null;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 0. Backdrop: Authentic Deep Space Cosmos with Parallax Twinkling Starfield vs Clean Codex White
+      if (spaceMode) {
+        // Deep abyssal space gradient with whisper-quiet galactic depth behind orbital plane
+        const spaceBg = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(width, height) * 0.78);
+        spaceBg.addColorStop(0, '#0E172A');
+        spaceBg.addColorStop(0.42, '#080D1B');
+        spaceBg.addColorStop(0.78, '#050811');
+        spaceBg.addColorStop(1, '#03050B');
+        ctx.fillStyle = spaceBg;
+        ctx.fillRect(0, 0, width, height);
+
+        // Ultra-subtle deep-space cosmic nebula wisps (cool sapphire left + muted indigo right, cinema-grade restraint)
+        const wisp1 = ctx.createRadialGradient(cx - 210 * scaleX, cy - 70 * scaleX, 10, cx - 210 * scaleX, cy - 70 * scaleX, 340 * scaleX);
+        wisp1.addColorStop(0, 'rgba(56, 120, 230, 0.085)');
+        wisp1.addColorStop(0.6, 'rgba(37, 99, 235, 0.025)');
+        wisp1.addColorStop(1, 'rgba(5, 8, 17, 0)');
+        ctx.fillStyle = wisp1;
+        ctx.fillRect(0, 0, width, height);
+
+        const wisp2 = ctx.createRadialGradient(cx + 220 * scaleX, cy + 80 * scaleX, 10, cx + 220 * scaleX, cy + 80 * scaleX, 320 * scaleX);
+        wisp2.addColorStop(0, 'rgba(139, 92, 246, 0.065)');
+        wisp2.addColorStop(0.6, 'rgba(99, 102, 241, 0.02)');
+        wisp2.addColorStop(1, 'rgba(5, 8, 17, 0)');
+        ctx.fillStyle = wisp2;
+        ctx.fillRect(0, 0, width, height);
+
+        // Render 210 real twinkling stars across the cosmos
+        ctx.save();
+        for (let i = 0; i < SPACE_STARS.length; i++) {
+          const st = SPACE_STARS[i];
+          const sx = ((st.nx + (reducedMotion ? 0 : nowMs * st.driftX)) % 1 + 1) % 1 * width;
+          const sy = ((st.ny + (reducedMotion ? 0 : nowMs * st.driftY)) % 1 + 1) % 1 * height;
+          const twinkle = reducedMotion ? 0.78 : (0.52 + 0.48 * Math.sin(nowMs * st.twinkleSpeed + st.phase));
+          ctx.globalAlpha = st.baseAlpha * twinkle;
+          ctx.fillStyle = st.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (st.crossGlint) {
+            const gl = st.r * (2.6 + twinkle * 2.2);
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = 0.65;
+            ctx.globalAlpha = st.baseAlpha * twinkle * 0.55;
+            ctx.beginPath();
+            ctx.moveTo(sx - gl, sy); ctx.lineTo(sx + gl, sy);
+            ctx.moveTo(sx, sy - gl); ctx.lineTo(sx, sy + gl);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else {
+        const bgGlow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 420 * scaleX);
+        bgGlow.addColorStop(0, 'rgba(25, 28, 29, 0.028)');
+        bgGlow.addColorStop(0.55, 'rgba(25, 28, 29, 0.008)');
+        bgGlow.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = bgGlow;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // 1. Concentric inclined elliptical orbital rings + flowing luminous orbital sparks
+      const allRings = [...ringMeta, haloRing];
+      allRings.forEach((ring, idx) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ring.tilt);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, ring.rx, ring.ry, 0, 0, Math.PI * 2);
+        const dimForBrands = activeFilter === 'brands' && idx > 0;
+        if (spaceMode) {
+          ctx.strokeStyle = dimForBrands
+            ? 'rgba(180, 208, 255, 0.035)'
+            : idx === 0
+              ? 'rgba(190, 216, 255, 0.22)'
+              : idx === 1
+                ? 'rgba(180, 208, 255, 0.13)'
+                : 'rgba(160, 195, 255, 0.065)';
+        } else {
+          ctx.strokeStyle = dimForBrands
+            ? 'rgba(25, 28, 29, 0.02)'
+            : idx === 0
+              ? 'rgba(25, 28, 29, 0.11)'
+              : idx === 1
+                ? 'rgba(25, 28, 29, 0.08)'
+                : 'rgba(25, 28, 29, 0.036)';
+        }
+        ctx.lineWidth = idx === 0 ? 1.25 : 1;
+        ctx.stroke();
+
+        // Flowing dashed light-track moving smoothly along orbital curve
+        if (!reducedMotion && !dimForBrands) {
+          ctx.setLineDash([4, 18]);
+          ctx.lineDashOffset = -(simTime * (idx === 0 ? 0.015 : idx === 1 ? -0.006 : 0.004));
+          ctx.strokeStyle = spaceMode
+            ? (idx === 0 ? 'rgba(220, 236, 255, 0.28)' : 'rgba(186, 214, 255, 0.14)')
+            : (idx === 0 ? 'rgba(25, 28, 29, 0.15)' : 'rgba(25, 28, 29, 0.07)');
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      });
+
+      // Flowing luminous comet sparks gliding smoothly along each ring
+      if (!reducedMotion) {
+        RING_SPARKS.forEach(sp => {
+          const ring = allRings[sp.ringIdx];
+          if (activeFilter === 'brands' && sp.ringIdx > 0) return;
+          const headA = sp.offset + simTime * sp.speed;
+          const dir = sp.speed >= 0 ? -1 : 1;
+          const steps = 10;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(ring.tilt);
+          for (let k = 0; k < steps; k++) {
+            const t0 = k / steps;
+            const t1 = (k + 1) / steps;
+            const a0 = headA + dir * sp.len * t0;
+            const a1 = headA + dir * sp.len * t1;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(a0) * ring.rx, Math.sin(a0) * ring.ry);
+            ctx.lineTo(Math.cos(a1) * ring.rx, Math.sin(a1) * ring.ry);
+            ctx.strokeStyle = spaceMode
+              ? `rgba(186, 222, 255, ${(1 - t0) * 0.56})`
+              : `rgba(25, 28, 29, ${(1 - t0) * 0.26})`;
+            ctx.lineWidth = (1 - t0) * 2.1 + 0.4;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(Math.cos(headA) * ring.rx, Math.sin(headA) * ring.ry, spaceMode ? 2.4 : 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = spaceMode ? 'rgba(235, 246, 255, 0.92)' : 'rgba(25, 28, 29, 0.42)';
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // 2. Ambient luminous brand aura behind active hub
+      if (activeTarget) {
+        const ah = activeTarget.hub;
+        const auraR = ah._size * (spaceMode ? 2.35 : 1.95);
+        const isRedFocus = activeTarget.type === 'matter' &&
+          (activeTarget.matter.status === 'urgent' || activeTarget.matter.status === 'approval');
+        const auraColor = isRedFocus ? '#FF4242' : ah.accent;
+        const aura = ctx.createRadialGradient(ah._x, ah._y, ah._size * 0.15, ah._x, ah._y, auraR);
+        aura.addColorStop(0, hexToRgba(auraColor, spaceMode ? 0.38 : 0.22));
+        aura.addColorStop(0.52, hexToRgba(auraColor, spaceMode ? 0.13 : 0.07));
+        aura.addColorStop(1, hexToRgba(auraColor, 0));
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(ah._x, ah._y, auraR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 3. Luminous curved light-beam from Center Core -> Active Hub
+      if (activeTarget) {
+        const ah = activeTarget.hub;
+        const isRedBeam = activeTarget.type === 'matter' &&
+          (activeTarget.matter.status === 'urgent' || activeTarget.matter.status === 'approval');
+        const beamHex = isRedBeam ? '#FF4242' : ah.accent;
+        const midX = (cx + ah._x) * 0.5;
+        const midY = (cy + ah._y) * 0.5 - 24;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.quadraticCurveTo(midX, midY, ah._x, ah._y);
+        const grad = ctx.createLinearGradient(cx, cy, ah._x, ah._y);
+        grad.addColorStop(0, hexToRgba(beamHex, spaceMode ? 0.14 : 0.06));
+        grad.addColorStop(0.5, hexToRgba(beamHex, spaceMode ? 0.52 : 0.30));
+        grad.addColorStop(1, hexToRgba(beamHex, spaceMode ? 0.88 : 0.65));
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = spaceMode ? 2.3 : 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 4. OpenRouter-style lush starburst dust filaments & micro-dots around every hub
+      hubs.forEach(hub => {
+        const isActiveHub = hub.id === activeHubId;
+        const hubFilterOn = isHubHighlightedByFilter(hub);
+        const baseAlpha = !hubFilterOn ? 0.12 : (isActiveHub ? 0.96 : 0.68);
+
+        ctx.save();
+        ctx.globalAlpha = baseAlpha;
+        hub._dust.forEach(d => {
+          if (d.hasSpoke) {
+            ctx.beginPath();
+            ctx.moveTo(hub._x, hub._y);
+            ctx.lineTo(d._x, d._y);
+            ctx.strokeStyle = isActiveHub
+              ? hexToRgba(hub.accent, spaceMode ? 0.46 : 0.24)
+              : (spaceMode ? 'rgba(180, 208, 255, 0.13)' : 'rgba(25, 28, 29, 0.075)');
+            ctx.lineWidth = 0.65;
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(d._x, d._y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = isActiveHub
+            ? hexToRgba(hub.accent, spaceMode ? 0.82 : 0.55)
+            : (spaceMode ? 'rgba(203, 218, 245, 0.50)' : 'rgba(130, 134, 140, 0.42)');
+          ctx.fill();
+        });
+        ctx.restore();
+      });
+
+      // 5. Real matter radial spokes (Hub -> Clickable Matter Dots)
+      hubs.forEach(hub => {
+        const isActiveHub = hub.id === activeHubId;
+        const hubFilterOn = isHubHighlightedByFilter(hub);
+
+        hub.matters.forEach(m => {
+          const isMatch = isMatterHighlightedByFilter(hub, m);
+          const isActiveMatter = m.id === activeMatterId;
+          const isRed = m.status === 'urgent' || m.status === 'approval';
+
+          ctx.beginPath();
+          ctx.moveTo(hub._x, hub._y);
+          ctx.lineTo(m._x, m._y);
+
+          if (isActiveMatter) {
+            ctx.strokeStyle = isRed ? 'rgba(255, 68, 68, 0.85)' : hexToRgba(hub.accent, spaceMode ? 0.82 : 0.62);
+            ctx.lineWidth = 1.65;
+          } else if (isActiveHub && isMatch) {
+            ctx.strokeStyle = isRed ? 'rgba(255, 86, 86, 0.52)' : hexToRgba(hub.accent, spaceMode ? 0.52 : 0.34);
+            ctx.lineWidth = 1.05;
+          } else if (!isMatch || !hubFilterOn) {
+            ctx.strokeStyle = spaceMode ? 'rgba(180, 208, 255, 0.03)' : 'rgba(25, 28, 29, 0.02)';
+            ctx.lineWidth = 0.6;
+          } else {
+            ctx.strokeStyle = isRed
+              ? (spaceMode ? 'rgba(255, 86, 86, 0.38)' : 'rgba(239, 68, 68, 0.26)')
+              : (spaceMode ? 'rgba(186, 212, 255, 0.18)' : 'rgba(25, 28, 29, 0.11)');
+            ctx.lineWidth = isRed ? 0.95 : 0.75;
+          }
+          ctx.stroke();
+        });
+      });
+
+      // 6. Iconic Bold Center Core (Luminous Event-Horizon Core in Space / Sculpted Obsidian in Light)
+      ctx.save();
+      const coreSize = compact ? 50 : 68;
+      const coreHalf = coreSize / 2;
+      const corePulse = reducedMotion ? 0 : (Math.sin(nowMs * 0.0024) + 1) * 0.5;
+
+      if (spaceMode) {
+        const corona = ctx.createRadialGradient(cx, cy, coreHalf * 0.7, cx, cy, coreHalf + 34 + corePulse * 10);
+        corona.addColorStop(0, `rgba(120, 175, 255, ${0.22 + corePulse * 0.12})`);
+        corona.addColorStop(0.5, `rgba(96, 150, 245, ${0.07 + corePulse * 0.04})`);
+        corona.addColorStop(1, 'rgba(5, 8, 17, 0)');
+        ctx.fillStyle = corona;
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreHalf + 34 + corePulse * 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreHalf + 11 + corePulse * 5, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(20, 22, 24, ${0.032 + corePulse * 0.022})`;
+        ctx.fill();
+      }
+
+      ctx.shadowColor = spaceMode ? 'rgba(56, 130, 246, 0.35)' : 'rgba(15, 17, 20, 0.24)';
+      ctx.shadowBlur = spaceMode ? 28 : 24;
+      ctx.shadowOffsetY = spaceMode ? 4 : 8;
+      drawRoundedRect(cx - coreHalf, cy - coreHalf, coreSize, coreSize, coreSize * 0.29);
+      ctx.fillStyle = spaceMode ? '#0D1322' : '#141618';
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+
+      if (spaceMode) {
+        ctx.strokeStyle = 'rgba(200, 224, 255, 0.38)';
+        ctx.lineWidth = 1.35;
+        ctx.stroke();
+      }
+
+      // Crisp inner twin-pill emblem
+      const pillW = coreSize * 0.135;
+      const pillH = coreSize * 0.34;
+      const pillGap = coreSize * 0.13;
+      ctx.fillStyle = '#FFFFFF';
+      if (spaceMode) {
+        ctx.shadowColor = 'rgba(210, 232, 255, 0.65)';
+        ctx.shadowBlur = 10;
+      }
+      drawRoundedRect(cx - pillGap - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillW * 0.5);
+      ctx.fill();
+      drawRoundedRect(cx + pillGap - pillW * 0.5, cy - pillH * 0.5, pillW, pillH, pillW * 0.5);
+      ctx.fill();
+      ctx.restore();
+
+      // 7. Draw BIG Jewel-Like Brand & Platform Hubs
+      const sortedHubs = [...hubs].sort((a, b) => (a.ring - b.ring) || (a._depth - b._depth));
+      sortedHubs.reverse().forEach(hub => {
+        const isActiveHub = hub.id === activeHubId;
+        const hubFilterOn = isHubHighlightedByFilter(hub);
+        const s = hub._size * (isActiveHub ? 1.12 : 1);
+        const x = hub._x - s / 2;
+        const y = hub._y - s / 2;
+        const r = s * 0.28;
+
+        ctx.save();
+        ctx.globalAlpha = isActiveHub ? 1 : (hubFilterOn ? (hub.kind === 'brand' ? 1 : 0.92) : 0.18);
+
+        // Ambient brand cosmic halo behind inner brands (richer bloom in Deep Space!)
+        if (hub.kind === 'brand' && hubFilterOn) {
+          const restAura = ctx.createRadialGradient(hub._x, hub._y, s * 0.15, hub._x, hub._y, s * (spaceMode ? 1.25 : 0.95));
+          restAura.addColorStop(0, hexToRgba(hub.accent, spaceMode ? (isActiveHub ? 0.42 : 0.24) : (isActiveHub ? 0.22 : 0.11)));
+          restAura.addColorStop(1, hexToRgba(hub.accent, 0));
+          ctx.fillStyle = restAura;
+          ctx.beginPath();
+          ctx.arc(hub._x, hub._y, s * (spaceMode ? 1.25 : 0.95), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Crisp luminous pearl tile so dark icons (BotStudio, X, GitHub, Douyin) stay razor-clear in Deep Space!
+        ctx.shadowColor = isActiveHub
+          ? hexToRgba(hub.accent, spaceMode ? 0.55 : 0.28)
+          : (spaceMode
+              ? (hub.kind === 'brand' ? hexToRgba(hub.accent, 0.28) : 'rgba(0, 0, 0, 0.55)')
+              : (hub.kind === 'brand' ? 'rgba(20, 22, 24, 0.14)' : 'rgba(20, 22, 24, 0.08)'));
+        ctx.shadowBlur = isActiveHub ? 24 : (hub.kind === 'brand' ? 18 : 10);
+        ctx.shadowOffsetY = isActiveHub ? 4 : 3;
+        drawRoundedRect(x, y, s, s, r);
+        ctx.fillStyle = spaceMode ? 'rgba(247, 250, 255, 0.96)' : '#FFFFFF';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+
+        ctx.strokeStyle = isActiveHub
+          ? hexToRgba(hub.accent, spaceMode ? 0.78 : 0.45)
+          : (spaceMode ? 'rgba(255, 255, 255, 0.34)' : (hub.kind === 'brand' ? 'rgba(25, 28, 29, 0.09)' : 'rgba(25, 28, 29, 0.06)'));
+        ctx.lineWidth = isActiveHub ? 1.6 : 1;
+        ctx.stroke();
+
+        const img = iconCache.get(hub.icon);
+        const pad = s * 0.14;
+        if (img && img.complete && img.naturalWidth > 0) {
+          ctx.save();
+          drawRoundedRect(x + pad * 0.4, y + pad * 0.4, s - pad * 0.8, s - pad * 0.8, r * 0.78);
+          ctx.clip();
+          if (!isActiveHub && hub.kind !== 'brand') {
+            ctx.filter = spaceMode ? 'saturate(0.84)' : 'saturate(0.68)';
+          }
+          ctx.drawImage(img, x + pad, y + pad, s - pad * 2, s - pad * 2);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = '#202123';
+          ctx.font = `650 ${Math.round(s * 0.36)}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(hub.name.slice(0, 2), hub._x, hub._y + 1);
+        }
+
+        // Crisp label under inner HERO brand logos (starlight silver-white in space)
+        if (!compact && (isActiveHub || (hub.kind === 'brand' && hubFilterOn))) {
+          ctx.font = `${isActiveHub ? 650 : 600} 11.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+          ctx.fillStyle = spaceMode
+            ? (isActiveHub ? '#FFFFFF' : 'rgba(226, 236, 255, 0.88)')
+            : (isActiveHub ? '#191C1D' : 'rgba(32, 33, 35, 0.82)');
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(hub.name, hub._x, y + s + 6);
+        }
+
+        ctx.restore();
+      });
+
+      // 8. Draw Clickable Matter Dots ON TOP (Blazing Crimson Pulsars & Ruby Orbs in Deep Space!)
+      hubs.forEach(hub => {
+        const isActiveHub = hub.id === activeHubId;
+
+        hub.matters.forEach(m => {
+          const isMatch = isMatterHighlightedByFilter(hub, m);
+          const isActiveMatter = m.id === activeMatterId;
+          const meta = statusMeta(m.status);
+          const alpha = isActiveMatter ? 1 : (isMatch ? 1 : 0.14);
+          let radius = m._r;
+          if (isActiveMatter) radius += 2.4;
+          else if (isActiveHub && isMatch) radius += 0.8;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+
+          let urgentBlink = 0;
+          if (m.status === 'urgent' && isMatch) {
+            const wave = reducedMotion ? 0.65 : Math.pow((Math.sin(nowMs * 0.0072 + m._phase) + 1) * 0.5, 1.5);
+            urgentBlink = wave;
+            radius += wave * 1.9;
+
+            for (let rIdx = 0; rIdx < 2; rIdx++) {
+              const p = reducedMotion ? (0.3 + rIdx * 0.4) : (((nowMs * 0.00135 + m._phase * 0.25 + rIdx * 0.5) % 1));
+              const ringR = radius + 3 + p * 17;
+              ctx.beginPath();
+              ctx.arc(m._x, m._y, ringR, 0, Math.PI * 2);
+              ctx.strokeStyle = spaceMode
+                ? `rgba(255, 68, 68, ${(1 - p) * 0.82})`
+                : `rgba(220, 38, 38, ${(1 - p) * 0.68})`;
+              ctx.lineWidth = (1 - p) * 2.2 + 0.5;
+              ctx.stroke();
+            }
+
+            const flashGlow = ctx.createRadialGradient(m._x, m._y, radius * 0.2, m._x, m._y, radius + 15 + wave * 8);
+            flashGlow.addColorStop(0, `rgba(255, 52, 52, ${spaceMode ? (0.48 + wave * 0.45) : (0.28 + wave * 0.42)})`);
+            flashGlow.addColorStop(0.52, `rgba(239, 38, 38, ${spaceMode ? (0.18 + wave * 0.24) : (0.10 + wave * 0.18)})`);
+            flashGlow.addColorStop(1, 'rgba(220, 38, 38, 0)');
+            ctx.fillStyle = flashGlow;
+            ctx.beginPath();
+            ctx.arc(m._x, m._y, radius + 15 + wave * 8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (m.status === 'approval' && isMatch) {
+            const glowR = radius + (spaceMode ? (isActiveMatter ? 10 : 7) : (isActiveMatter ? 6 : 3.8));
+            ctx.beginPath();
+            ctx.arc(m._x, m._y, glowR, 0, Math.PI * 2);
+            ctx.fillStyle = spaceMode
+              ? (isActiveMatter ? 'rgba(255, 82, 82, 0.34)' : 'rgba(255, 82, 82, 0.20)')
+              : (isActiveMatter ? 'rgba(239, 68, 68, 0.24)' : 'rgba(239, 68, 68, 0.12)');
+            ctx.fill();
+          }
+
+          if (m._justApprovedAt && nowMs - m._justApprovedAt < 1500) {
+            const prog = (nowMs - m._justApprovedAt) / 1500;
+            ctx.beginPath();
+            ctx.arc(m._x, m._y, radius + 4 + prog * 24, 0, Math.PI * 2);
+            ctx.strokeStyle = spaceMode
+              ? `rgba(52, 211, 153, ${(1 - prog) * 0.85})`
+              : `rgba(45, 107, 80, ${(1 - prog) * 0.72})`;
+            ctx.lineWidth = 1.9;
+            ctx.stroke();
+          }
+
+          // Clean separator ring (dark cosmic ring in Space so red stars glow organically, white ring in Light!)
+          if ((m.status === 'urgent' || m.status === 'approval' || m.status === 'done') && isMatch) {
+            ctx.beginPath();
+            ctx.arc(m._x, m._y, radius + 1.8, 0, Math.PI * 2);
+            ctx.fillStyle = spaceMode ? '#090F1E' : '#FFFFFF';
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(m._x, m._y, radius, 0, Math.PI * 2);
+          if (m.status === 'radar' && !isActiveMatter && !isActiveHub) {
+            if (spaceMode) {
+              ctx.fillStyle = 'rgba(186, 210, 245, 0.55)';
+              ctx.fill();
+            } else {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fill();
+              ctx.strokeStyle = '#B5B9C0';
+              ctx.lineWidth = 1.1;
+              ctx.stroke();
+            }
+          } else if (m.status === 'urgent' && isMatch) {
+            const rCh = Math.round(205 + urgentBlink * 50);
+            const gCh = Math.round(32 + urgentBlink * 42);
+            const bCh = Math.round(32 + urgentBlink * 34);
+            ctx.fillStyle = `rgb(${rCh}, ${gCh}, ${bCh})`;
+            ctx.fill();
+          } else {
+            ctx.fillStyle = (m.status === 'active' && isActiveHub) ? hub.accent : meta.color;
+            ctx.fill();
+          }
+
+          if ((m.status === 'urgent' || m.status === 'approval') && isMatch) {
+            ctx.beginPath();
+            ctx.arc(
+              m._x - radius * (m.status === 'urgent' ? 0.14 : 0.28),
+              m._y - radius * (m.status === 'urgent' ? 0.14 : 0.28),
+              radius * (m.status === 'urgent' ? (0.26 + urgentBlink * 0.24) : 0.24),
+              0, Math.PI * 2
+            );
+            ctx.fillStyle = m.status === 'urgent'
+              ? `rgba(255, 255, 255, ${0.5 + urgentBlink * 0.48})`
+              : 'rgba(255, 255, 255, 0.65)';
+            ctx.fill();
+          }
+
+          if (isActiveMatter) {
+            ctx.beginPath();
+            ctx.arc(m._x, m._y, radius + 3.8, 0, Math.PI * 2);
+            ctx.strokeStyle = meta.isRed
+              ? (spaceMode ? 'rgba(255, 90, 90, 0.85)' : 'rgba(217, 45, 32, 0.65)')
+              : hexToRgba(hub.accent, spaceMode ? 0.82 : 0.55);
+            ctx.lineWidth = 1.45;
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        });
+      });
+
+      syncPopover(activeTarget);
+      requestAnimationFrame(render);
+    }
+
+    // Composer prefill with manual-edit protection
+    function applyPrefill(text, sourceLabel) {
+      const current = composerInput.value.trim();
+      if (draftDirty && current && current !== text) {
+        pendingReplacePrompt = { text, sourceLabel };
+        replaceGuard.classList.add('open');
+        return;
+      }
+      composerInput.value = text;
+      draftDirty = false;
+      autoResizeTextarea();
+      composerInput.focus();
+      composerInput.setSelectionRange(text.length, text.length);
+      sendBtn.disabled = !text.trim();
+      showToast(`已预填「${sourceLabel}」任务草稿，可编辑后发送`);
+    }
+
+    function autoResizeTextarea() {
+      composerInput.style.height = 'auto';
+      composerInput.style.height = `${Math.min(116, composerInput.scrollHeight)}px`;
+    }
+
+    document.getElementById('guard-confirm').addEventListener('click', () => {
+      if (pendingReplacePrompt) {
+        const { text, sourceLabel } = pendingReplacePrompt;
+        pendingReplacePrompt = null;
+        replaceGuard.classList.remove('open');
+        draftDirty = false;
+        applyPrefill(text, sourceLabel);
+      }
+    });
+
+    document.getElementById('guard-cancel').addEventListener('click', () => {
+      pendingReplacePrompt = null;
+      replaceGuard.classList.remove('open');
+      composerInput.focus();
+    });
+
+    composerInput.addEventListener('input', () => {
+      draftDirty = true;
+      autoResizeTextarea();
+      sendBtn.disabled = !composerInput.value.trim();
+      if (replaceGuard.classList.contains('open')) replaceGuard.classList.remove('open');
+    });
+
+    function submitOfflinePrompt() {
+      const val = composerInput.value.trim();
+      if (!val) return;
+      showToast(`离线演示已接收指令（${val.length} 字），不会触发真实发布`);
+      composerInput.value = '';
+      draftDirty = false;
+      autoResizeTextarea();
+      sendBtn.disabled = true;
+    }
+
+    sendBtn.addEventListener('click', submitOfflinePrompt);
+    composerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        submitOfflinePrompt();
+      }
+    });
+
+    // Proposal Drawer
+    function renderDrawerContent() {
+      if (!activeDrawerMatter) return;
+      const { hub, matter } = activeDrawerMatter;
+      const meta = statusMeta(matter.status);
+
+      drawerIcon.src = hub.icon;
+      drawerIcon.alt = hub.name;
+      drawerKicker.textContent = hub.kind === 'brand' && matter.platform
+        ? `${hub.name} · ${matter.platform}`
+        : hub.name;
+
+      drawerStatusLine.className = `drawer-status-line ${matter.status}`;
+      drawerStatusText.textContent = meta.label;
+      drawerTitle.textContent = matter.title;
+      drawerQuestion.textContent = matter.question || '请核对以下内容并决定是否进入下一阶段。';
+      drawerEvidence.textContent = matter.evidence || matter.summary;
+      drawerAdvice.textContent = matter.advice || '内容结构清晰，可结合品牌语气再确认细节。';
+      drawerConsequence.textContent = matter.consequence || '仅保存审批结果，正式发布需另行确认。';
+      drawerExcerpt.textContent = matter.excerpt || matter.summary;
+
+      updateScoreUI(matter.score || 4);
+      remarkArea.value = matter.remark || '';
+      const hasRemark = Boolean(matter.remark && matter.remark.trim());
+      remarkArea.classList.toggle('open', hasRemark);
+      remarkToggle.setAttribute('aria-expanded', String(hasRemark));
+      remarkToggleLabel.textContent = hasRemark
+        ? `补充意见：${matter.remark.trim().slice(0, 20)}${matter.remark.trim().length > 20 ? '…' : ''}`
+        : '可选反馈 · 补充修改意见';
+    }
+
+    function updateScoreUI(score) {
+      const hints = { 1: '1 分 · 需重写', 2: '2 分 · 需修改', 3: '3 分 · 可通过', 4: '4 分 · 可通过', 5: '5 分 · 精品推荐' };
+      scoreHint.textContent = hints[score] || '4 分 · 可通过';
+      scoreBar.querySelectorAll('.score-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.score) === score));
+      });
+    }
+
+    function openDrawer(hub, matter) {
+      activeDrawerMatter = { hub, matter };
+      renderDrawerContent();
+      appShell.classList.add('drawer-open');
+      popoverEl.classList.remove('visible');
+      document.getElementById('btn-approve').focus();
+    }
+
+    function closeDrawer() {
+      appShell.classList.remove('drawer-open');
+      activeDrawerMatter = null;
+    }
+
+    function stepDrawerRed(delta) {
+      const reds = redMatters();
+      if (!reds.length) {
+        closeDrawer();
+        showToast('全部红点待审批事项已处理完毕');
+        return;
+      }
+      if (!activeDrawerMatter) {
+        openDrawer(reds[0].hub, reds[0].matter);
+        return;
+      }
+      const idx = reds.findIndex(x => x.matter.id === activeDrawerMatter.matter.id);
+      const next = reds[(idx + delta + reds.length) % reds.length];
+      openDrawer(next.hub, next.matter);
+    }
+
+    scoreBar.addEventListener('click', (e) => {
+      const btn = e.target.closest('.score-btn');
+      if (!btn || !activeDrawerMatter) return;
+      const sc = Number(btn.dataset.score);
+      activeDrawerMatter.matter.score = sc;
+      updateScoreUI(sc);
+    });
+
+    remarkToggle.addEventListener('click', () => {
+      const open = !remarkArea.classList.contains('open');
+      remarkArea.classList.toggle('open', open);
+      remarkToggle.setAttribute('aria-expanded', String(open));
+      if (open) remarkArea.focus();
+    });
+
+    remarkArea.addEventListener('input', () => {
+      if (activeDrawerMatter) activeDrawerMatter.matter.remark = remarkArea.value;
+    });
+
+    document.getElementById('btn-approve').addEventListener('click', () => {
+      if (!activeDrawerMatter) return;
+      const { hub, matter } = activeDrawerMatter;
+      matter.status = 'done';
+      matter._justApprovedAt = performance.now();
+      matter._r = statusMeta('done').radius;
+      updateCountersAndMobileStrip();
+      showToast(`已通过「${hub.name} · ${matter.title}」（${matter.score} 分），大红点已转为绿色确认态`);
+      closeDrawer();
+      cruiseTarget = { type: 'matter', hub, matter };
+      lastCruiseSwitch = performance.now();
+    });
+
+    document.getElementById('btn-reject').addEventListener('click', () => {
+      if (!activeDrawerMatter) return;
+      const { hub, matter } = activeDrawerMatter;
+      const note = (matter.remark || '').trim();
+      const prompt = note
+        ? `退回修改「${hub.name} · ${matter.title}」：${note}`
+        : `退回修改「${hub.name} · ${matter.title}」，请按管家建议再精简一版给我复审。`;
+      matter.status = 'active';
+      matter._r = statusMeta('active').radius;
+      updateCountersAndMobileStrip();
+      closeDrawer();
+      applyPrefill(prompt, `退回 · ${matter.title}`);
+    });
+
+    document.getElementById('btn-to-chat').addEventListener('click', () => {
+      if (!activeDrawerMatter) return;
+      const { matter } = activeDrawerMatter;
+      closeDrawer();
+      applyPrefill(matter.chatPrompt || `继续讨论「${matter.title}」的修改方向。`, matter.title);
+    });
+
+    document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+    drawerBackdrop.addEventListener('click', closeDrawer);
+    document.getElementById('drawer-prev').addEventListener('click', () => stepDrawerRed(-1));
+    document.getElementById('drawer-next').addEventListener('click', () => stepDrawerRed(1));
+
+    function handleTargetActivate(target) {
+      if (!target) return;
+      if (target.type === 'hub') {
+        applyPrefill(target.hub.createPrompt, target.hub.name);
+        return;
+      }
+      const { hub, matter } = target;
+      if (matter.status === 'urgent' || matter.status === 'approval' || matter.status === 'done') {
+        openDrawer(hub, matter);
+      } else {
+        applyPrefill(matter.chatPrompt || `帮我查看「${matter.title}」的最新状态。`, matter.title);
+      }
+    }
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = e.clientX - rect.left;
+      pointerY = e.clientY - rect.top;
+      isPointerInside = true;
+      const hit = hitTest(pointerX, pointerY);
+      hoveredTarget = hit;
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    });
+
+    canvas.addEventListener('pointerleave', (e) => {
+      if (e.relatedTarget && popoverEl.contains(e.relatedTarget)) return;
+      isPointerInside = false;
+      hoveredTarget = null;
+      canvas.style.cursor = 'default';
+    });
+
+    popoverEl.addEventListener('pointerleave', (e) => {
+      if (e.relatedTarget === canvas) return;
+      isPointerInside = false;
+      hoveredTarget = null;
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const hit = hitTest(e.clientX - rect.left, e.clientY - rect.top);
+      if (hit) handleTargetActivate(hit);
+    });
+
+    document.querySelectorAll('.filter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-tab').forEach(b => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        cruiseIndex = 0;
+        cruiseTarget = pickNextCruiseTarget();
+        lastCruiseSwitch = performance.now();
+      });
+    });
+
+    const btnTheme = document.getElementById('btn-theme');
+    const themeLabel = document.getElementById('theme-label');
+    btnTheme.addEventListener('click', () => {
+      spaceMode = !spaceMode;
+      document.body.dataset.theme = spaceMode ? 'space' : 'light';
+      btnTheme.setAttribute('aria-pressed', String(spaceMode));
+      themeLabel.textContent = spaceMode ? '深空' : '浅白';
+      showToast(spaceMode ? '已切换至深空宇宙模式' : '已切换至 Codex 浅白模式');
+    });
+
+    const btnCruise = document.getElementById('btn-cruise');
+    const cruiseLabel = document.getElementById('cruise-label');
+    btnCruise.addEventListener('click', () => {
+      cruiseEnabled = !cruiseEnabled;
+      btnCruise.setAttribute('aria-pressed', String(cruiseEnabled));
+      cruiseLabel.textContent = cruiseEnabled ? '巡航中' : '已暂停';
+      if (cruiseEnabled) {
+        cruiseTarget = pickNextCruiseTarget();
+        lastCruiseSwitch = performance.now();
+      } else {
+        cruiseTarget = null;
+      }
+    });
+
+    const btnMotion = document.getElementById('btn-motion');
+    btnMotion.setAttribute('aria-pressed', String(reducedMotion));
+    btnMotion.addEventListener('click', () => {
+      reducedMotion = !reducedMotion;
+      btnMotion.setAttribute('aria-pressed', String(reducedMotion));
+      showToast(reducedMotion ? '已开启静帧模式（星环停止旋转）' : '已恢复星环微动');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      hubs = cloneData();
+      assignMatterGeometry();
+      closeDrawer();
+      updateCountersAndMobileStrip();
+      cruiseIndex = 0;
+      cruiseTarget = pickNextCruiseTarget();
+      lastCruiseSwitch = performance.now();
+      showToast('已恢复全部初始红点与事项状态');
+    });
+
+    function jumpRedDot(delta) {
+      const reds = redMatters();
+      if (!reds.length) {
+        showToast('当前已无待审批红点，可点右上角「重置」再次体验');
+        return;
+      }
+      let curIdx = -1;
+      const curTarget = hoveredTarget || cruiseTarget;
+      if (curTarget && curTarget.type === 'matter') {
+        curIdx = reds.findIndex(x => x.matter.id === curTarget.matter.id);
+      }
+      const next = reds[(curIdx + delta + reds.length) % reds.length];
+      cruiseTarget = { type: 'matter', hub: next.hub, matter: next.matter };
+      lastCruiseSwitch = performance.now() + 2500;
+      isPointerInside = false;
+    }
+
+    document.getElementById('btn-prev-red').addEventListener('click', () => jumpRedDot(-1));
+    document.getElementById('btn-next-red').addEventListener('click', () => jumpRedDot(1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (appShell.classList.contains('drawer-open')) closeDrawer();
+        else if (replaceGuard.classList.contains('open')) replaceGuard.classList.remove('open');
+      } else if (document.activeElement !== composerInput && document.activeElement !== remarkArea) {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          appShell.classList.contains('drawer-open') ? stepDrawerRed(1) : jumpRedDot(1);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          appShell.classList.contains('drawer-open') ? stepDrawerRed(-1) : jumpRedDot(-1);
+        }
+      }
+    });
+
+    cruiseTarget = pickNextCruiseTarget();
+    lastCruiseSwitch = performance.now();
+    requestAnimationFrame(render);
+  })();
+  </script>
+</body>
+</html>

@@ -13,7 +13,7 @@
 - 产品名称：We Media
 - 一句话定位：说一句想法，全平台内容安静就位；电脑看全局、手机随手拍板，把创作节奏还给你。
 - 四大核心画面锚点：
-  1. **品牌与平台星云首页**：打开是一片干净纯白，品牌与各大内容平台组成立体星云轻盈转动；自有品牌优先以本色点亮，点一下图标或打一句话即可发起创作，聚焦输入区弹出快捷任务。
+  1. **深空星环与事项星簇（最震撼主镜头）**：深邃午夜星海 `#050811` 中，内环大号自有品牌与外环 12 大内容平台**内快外慢反向差速公转**；每个标志周围环绕真实的事项微粒——紧急阻塞是红灯心跳闪烁 + 双层雷达波、待审批是醒目常亮大红球、进行中与声量线索是细腻微星；点击红点滑出议案，通过瞬间红点在星环上化为绿色星光（右上角亦可一键切换 Codex 浅白模式）。
   2. **一句话交办，安静成稿**：不再在十几个平台后台与文档之间反复复制粘贴；一句自然想法发出去，选题、图文、短视频与不同平台版本有序汇入右侧待审队列。
   3. **「先读议案，再拍板」双端协同审批**：叠放卡片一次只聚焦一条，先看核心问题、依据与建议再看原稿；桌面端掌控全局，手机端随时随地评分、批注、确认或退回，并能查看多设备在线状态；最终发表始终由人确认。
   4. **极简 Codex 灰视觉秩序 + 全网声量雷达**：几乎零色偏的纸白与浅灰层级（默认 Codex 灰，另有雾蓝灰、亚麻灰、鼠尾草灰三套同风格主题），并能安静发掘 X、YouTube 上的真实用户讨论，逐条核对后再决定是否回应。
@@ -22,9 +22,9 @@
 - 官方主色：纯白 `#FFFFFF`、柔雾浅灰 `#F9F9F9`、悬停灰 `#F3F3F3`、选中灰 `#EEEFEF`、标题炭黑 `#202123`、正文深灰 `#4E5052`、极夜黑主按钮 `#191C1D`。
 - 节奏与气质：冷静、锋利、留白充足、微音效清脆；禁止赛博霓虹、夸张粒子爆炸、密密麻麻红点弹窗与生硬说明书口吻。
 - 可直接调用的仓库素材：
-  - 离线交互原型：`interactive-demos/nebula/index.html`、`review-workbench.html`、`dual-device-flow.html`、`color-palettes.html`、`engagement-radar.html`（均可双击录制高帧素材）
+  - 离线交互原型：`interactive-demos/orbital-nebula.html`（深空/浅白双模星环主推，可直接全屏录 60fps）、`interactive-demos/nebula/index.html`、`review-workbench.html`、`dual-device-flow.html`、`color-palettes.html`、`engagement-radar.html`
   - 实机桌面录屏：`assets/ui/recordings/01-brand-nebula-workbench.mp4`、`02-pure-nebula-stage.mp4`、`03-nebula-workbench-loop.mp4`
-  - 高清界面实图：`assets/ui/screenshots/01-ceo-nebula-desktop.png` ~ `10-engagement-mobile.png`
+  - 高清界面实图：`assets/ui/screenshots/11-deep-space-orbital-nebula.png`、`12-deep-space-proposal-drawer.png` 与 `01-ceo-nebula-desktop.png` ~ `10-engagement-mobile.png`
   - 品牌资产：`assets/brand/we-media-badge.svg`、`we-media-mark.svg`、`we-media-colors.css`
 
 ## 三、文案与声画纪律

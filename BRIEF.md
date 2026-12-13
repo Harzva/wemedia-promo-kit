@@ -13,9 +13,9 @@
 
 ## 2. We Media 四大核心画面锚点
 
-1. **会呼吸的「品牌与平台星云」首页**
-   - 告别让人窒息的后台表格和红点弹窗；打开应用是一片干净纯白，旗下品牌与全网内容平台化作立体星云轻盈转动。
-   - 自有品牌优先以本色点亮、平台图标错落环绕；轻点图标或直接说一句想法，立即开启对应创作任务，聚焦输入框即可滑出快捷任务栏。
+1. **深空「品牌与平台星环」总控台（主推 Hero 视觉）**
+   - 告别让人窒息的后台表格和红点弹窗；打开应用仿佛置身静谧深空宇宙（亦支持一键切回纯净 Codex 浅白）：内环是大号发光自有品牌，外环是 12 个内容平台，**内快外慢反向差速公转**，轨道间有细亮流光彗星滑行。
+   - 每个图标周围环绕着真实的**事项星簇微粒**，清晰区分大小与颜色：**紧急处理**是带双层雷达扩散波的闪烁红灯，**待我审批**是醒目常亮大红点，进行中与选题线索化作柔和灰白微星——点亮图标发起新任务，点击红点直接展开议案审批，通过瞬间红点在星环上实时绽放为翡翠绿确认态。
 2. **一句话交办，安静替你备好稿**
    - 不必反复在文档、剪辑软件和十几个发布后台之间复制粘贴；在极简对话栏里自然交代目标，从选题策划、图文初稿、短视频脚本到不同平台适配版本，全部有序汇聚进右侧待审队列。
 3. **「先读议案，再拍板」双端协同审批**
@@ -58,8 +58,8 @@
 | 时间段 | 段落定位 | 画面与情绪推进 | 可直接复用的仓库素材参考 |
 | --- | --- | --- | --- |
 | `00:00–00:05` | **反差钩子** | 12 个自媒体后台标签页、消息提示、待剪素材和复制粘贴的凌乱桌面快速叠切，呼吸感骤紧——突然一声清脆的静默，画面归零成一片纯白 | AI 补拍极简办公痛点镜头（见 `PROMPTS.md` 镜头 A） |
-| `00:05–00:15` | **星云登场** | 纯白画布中央，We Media 品牌与全平台立体星云舒展旋转；品牌图标依次以本色点亮，光标轻点、一句话需求丝滑填入输入框 | `assets/ui/recordings/02-pure-nebula-stage.mp4`、`01-brand-nebula-workbench.mp4`、`interactive-demos/nebula/index.html` |
-| `00:15–00:28` | **议案与拍板** | 镜头横移至右侧叠放审批卡片，丝滑放大进入「先读议案再拍板」视图：核心问题 → 依据 → 管家建议 → 轻点 4 分 → 黑色主按钮「通过审核」；顺手展示四套极简色板一闪切换的秩序美学 | `assets/ui/screenshots/04-desktop-proposal-review.png`、`05-palette-switcher-preview.png`、`interactive-demos/review-workbench.html`、`color-palettes.html` |
+| `00:05–00:15` | **深空星环震撼登场** | 画面归静转入深空星海（或由深空一键光切浅白双质感）：双层星环内快外慢反向公转，大号品牌标亮起柔光晕，周围繁星事项中 3 颗紧急红点心跳闪烁、大红审批点清晰浮现；中心射出弧形光束点亮一颗红点并滑出悬浮精简卡片 | `interactive-demos/orbital-nebula.html`（直接录 60fps 深空与浅白）、`assets/ui/screenshots/11-deep-space-orbital-nebula.png`、`assets/ui/recordings/01-brand-nebula-workbench.mp4` |
+| `00:15–00:28` | **点红点开议案 · 实时转绿** | 点击深空红点丝滑滑出「先读议案再拍板」抽屉：核心问题 → 依据 → 建议 → 轻点评分 →「通过审核」，镜头回到星环——那颗红点瞬间绽放翡翠绿涟漪归于平静；顺滑切至浅白 Codex 灰四套极简色板一闪对比 | `assets/ui/screenshots/12-deep-space-proposal-drawer.png`、`04-desktop-proposal-review.png`、`05-palette-switcher-preview.png`、`interactive-demos/review-workbench.html`、`color-palettes.html` |
 | `00:28–00:37` | **双端协同与声量洞察** | 从桌面无缝转场到单手握持手机：在通勤或咖啡馆里翻看「待我审批」叠放卡片、展开多设备在线菜单，紧接着一闪带过全网讨论发现与逐条把关（强调“效率交给工具，最终确认归你”） | `assets/ui/screenshots/06-mobile-review-queue.png`、`07-mobile-proposal-detail.png`、`08-mobile-device-menu.png`、`09-engagement-desktop.png`、`interactive-demos/dual-device-flow.html` |
 | `00:37–00:45` | **留白定格** | 画面回归明亮安静的桌面光影，创作者从容合上电脑或放下手机；纯白画布收束至 We Media 极简徽标与 Slogan，大留白克制定格 | `assets/brand/we-media-badge.svg`、`we-media-mark.svg` |
 
