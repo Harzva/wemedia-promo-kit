@@ -1,0 +1,1053 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-GtJMKnNBg4eLmtgSP2xaMFcCyf0G6JCA7oBV/64q6E8='; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'"><meta name="referrer" content="no-referrer"><title>We Media · 主动互动离线演练</title><style>
+:root{color-scheme:light;font:16px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif;color:#242628}
+*{box-sizing:border-box}body,h1,h2,h3,p,blockquote,figure{margin:0}button,input,textarea,select{color:inherit;font:inherit}
+button{background:transparent;border:0;cursor:pointer}button:disabled{cursor:not-allowed}a{color:inherit}button:focus-visible,a:focus-visible{outline:2px solid #37393b;outline-offset:3px}
+[hidden]{display:none!important}.identity-mark{display:inline-grid;place-items:center;font-size:calc(var(--identity-size)*.5);font-weight:600;width:var(--identity-size);height:var(--identity-size);background:#eeefef;border-radius:4px;white-space:nowrap;line-height:1}
+header.demo-shell{background:#f7f7f7}
+.demo-line{max-width:1160px;margin:auto;display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;font-size:14px;line-height:1.5;min-height:60px}
+.demo-line strong{font-weight:630}.demo-line span{color:#616568}.demo-line div{display:flex;margin-left:auto;gap:4px;align-items:center}
+.demo-line button,dialog button{border-radius:8px;padding:8px 12px;min-height:40px;font-size:14px}.demo-line button[data-pause]{color:#242628;font-weight:600;background:#eaecec}.demo-line button[data-pause]:hover{background:#e1e3e3}.demo-line button:hover,dialog button:hover{background:#eaeaeb}
+main,header.demo-shell{padding:0 clamp(18px,4vw,64px)}main{padding-top:28px;padding-bottom:60px}
+dialog{width:min(490px,calc(100vw - 32px));border:0;border-radius:19px;padding:28px;color:inherit}
+dialog::backdrop{background:rgba(29,32,34,.23)}dialog h2{font-size:20px;line-height:1.4}dialog p{font-size:15px;margin:16px 0 24px;white-space:pre-wrap;overflow-wrap:anywhere}dialog .actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+dialog button[data-issue]{background:#26282a;color:#fff}dialog button[data-issue]:hover{background:#3c4042}
+@media(max-width:660px){.demo-line{padding:12px 0 5px;font-size:13px}.demo-line span{width:100%}.demo-line div{margin:0 0 0 -10px}.demo-line button{padding:8px 10px;font-size:13px;min-height:44px}main{padding-top:20px}dialog{padding:21px}}
+/* CEO external engagement review. Codex neutral tones, open typography, and a single primary action. */
+.metrics-view {
+  --me-ink: #242628;
+  --me-text: #4e5052;
+  --me-muted: #737678;
+  --me-soft: #909294;
+  --me-panel: #f9f9f9;
+  --me-hover: #f3f3f3;
+  --me-selected: #eeefef;
+  --me-danger: #ad4141;
+  --me-focus: #36393b;
+}
+
+.metrics-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  padding: 0 0 12px;
+  margin: 0 0 4px;
+  border: 0;
+}
+.metrics-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--me-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.metrics-tab-btn:hover { border: 0; background: var(--me-hover); color: var(--me-ink); }
+.metrics-tab-btn[aria-selected="true"] { border: 0; background: var(--me-selected); color: var(--me-ink); font-weight: 640; }
+.metrics-tab-btn:focus-visible,
+.me-engagement :focus-visible {
+  outline: 2px solid var(--me-focus);
+  outline-offset: 3px;
+}
+
+.me-engagement,
+.me-engagement * { box-sizing: border-box; }
+.me-engagement {
+  width: min(100%, 1160px);
+  margin: 0 auto;
+  color: var(--me-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.me-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 16px 0 20px;
+}
+.me-heading > div { min-width: 0; }
+.me-heading > div > p:first-child {
+  margin: 0 0 9px;
+  color: var(--me-muted);
+  font-size: 13px;
+}
+.me-heading h1 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  font-weight: 660;
+  letter-spacing: -.035em;
+}
+.me-heading > div > p:last-child { max-width: 690px; margin: 9px 0 0; color: var(--me-text); font-size: 14px; line-height: 1.6; }
+.me-link-action,
+.me-inline-link,
+.me-queue-item,
+.me-overview button,
+.me-products button,
+.me-review-nav button,
+.me-handoff button {
+  border: 0;
+  background: transparent;
+  color: var(--me-text);
+  cursor: pointer;
+}
+.me-link-action { padding: 8px 2px; min-height: 40px; font-size: 13px; }
+.me-link-action:hover, .me-inline-link:hover { color: var(--me-ink); text-decoration: underline; text-underline-offset: 3px; }
+.me-link-action:disabled { opacity: .55; cursor: wait; }
+
+.me-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  padding: 5px;
+  border-radius: 9px;
+  background: var(--me-panel);
+  margin: 0 0 18px;
+}
+.me-overview button {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 13px;
+}
+.me-overview button:hover { background: var(--me-hover); }
+.me-overview button[aria-pressed="true"] { background: var(--me-selected); color: var(--me-ink); }
+.me-overview strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.me-overview span { color: var(--me-muted); }
+.me-report-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; margin: -6px 0 13px; color: var(--me-text); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.me-report-line strong { color: var(--me-ink); font-weight: 600; }
+.me-report-line span { color: var(--me-muted); }
+.me-pause-banner {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: 4px 9px;
+  margin: 0 0 16px; padding: 10px 13px; border-radius: 8px; background: var(--me-panel);
+  color: var(--me-text); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere;
+}
+.me-pause-banner strong { color: var(--me-ink); font-weight: 640; }
+.me-pause-banner span { grid-column: 2; color: var(--me-muted); font-size: 12px; }
+.me-pause-banner--local { display: block; margin: 0 0 14px; }
+.me-pause-banner--local strong { margin-right: 5px; }
+.me-products { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: -4px 0 17px; }
+.me-products button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+.me-products button:hover { background: var(--me-hover); }
+.me-products button[aria-pressed="true"] { background: var(--me-selected); color: var(--me-ink); font-weight: 620; }
+
+.me-review-layout { display: grid; grid-template-columns: minmax(0, 1fr) 245px; gap: 22px; align-items: start; }
+.me-review {
+  min-width: 0;
+  padding: 20px 22px 19px;
+  border-radius: 13px;
+  background: var(--me-panel);
+}
+.me-review-nav,
+.me-queue-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--me-muted); font-size: 12px; }
+.me-review-nav { margin: 0 0 17px; }
+.me-review-nav > span:last-child { display: flex; align-items: center; gap: 7px; }
+.me-review-nav button { display: inline-grid; width: 34px; height: 34px; place-items: center; border-radius: 6px; font-size: 18px; }
+.me-review-nav button:hover { background: var(--me-hover); color: var(--me-ink); }
+.me-source-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 14px; color: var(--me-muted); font-size: 12px; }
+.me-source-line > span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.me-platform { color: var(--me-ink); font-size: 13px; }
+.me-intent { padding: 2px 0; color: var(--me-muted); font-weight: 550; }
+.me-intent.is-seeking { color: #415a70; }
+.me-who { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; margin-top: 13px; color: var(--me-muted); font-size: 12px; }
+.me-who a, .me-original a { color: inherit; text-decoration: none; }
+.me-who a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.me-review h2 { margin: 13px 0 12px; font-size: clamp(20px, 2.5vw, 25px); line-height: 1.3; font-weight: 660; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.me-original {
+  margin: 0;
+  padding: 3px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--me-text);
+  font-size: 15px;
+  line-height: 1.78;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.me-evidence { margin: 12px 0 0; color: var(--me-text); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.me-evidence strong { margin-right: 7px; color: var(--me-ink); font-weight: 620; }
+.me-rationale { margin: 11px 0 16px; color: var(--me-text); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.me-compose { display: grid; gap: 13px; min-width: 0; }
+.me-readonly-controls { display: grid; gap: 6px; padding-top: 2px; }
+.me-readonly-controls > p:first-child { margin: 0; color: var(--me-muted); font-size: 13px; line-height: 1.55; }
+.me-readonly-controls .me-actions { padding: 0; }
+.me-locked-handoff { display: grid; gap: 11px; min-width: 0; }
+.me-locked-handoff > p:first-child { display: grid; gap: 3px; margin: 0; color: var(--me-ink); font-size: 14px; }
+.me-locked-handoff > p:first-child span { color: var(--me-muted); font-size: 12px; font-weight: 400; }
+.me-locked-reply { max-height: 210px; overflow: auto; }
+.me-field { display: grid; gap: 7px; min-width: 0; color: var(--me-ink); font-size: 13px; font-weight: 590; }
+.me-field > span { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 9px; }
+.me-field small { color: var(--me-muted); font-size: 12px; font-weight: 400; }
+.me-field select,
+.me-field input,
+.me-field textarea {
+  width: 100%; min-width: 0; min-height: 41px; padding: 9px 11px;
+  border: 0; border-radius: 8px; background: var(--me-hover); color: var(--me-ink);
+  font: inherit; font-size: 14px; font-weight: 400;
+}
+.me-field textarea { min-height: 112px; line-height: 1.65; resize: none; }
+.me-field select:focus-visible, .me-field input:focus-visible, .me-field textarea:focus-visible { outline: 2px solid var(--me-focus); outline-offset: 2px; }
+.me-account-mark { display: inline-flex; align-items: center; gap: 6px; }
+.me-image-preview { margin: 0; display: grid; justify-items: start; gap: 4px; }
+.me-image-preview img { display: block; max-width: min(100%, 300px); max-height: 210px; object-fit: contain; border-radius: 8px; }
+.me-image-preview figcaption { color: var(--me-muted); font-size: 12px; }
+.me-inline-link { padding: 0; text-align: left; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.me-blocked { margin: 0; color: #8a3a3a; font-size: 13px; line-height: 1.55; }
+.me-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; padding-top: 2px; }
+.me-primary-action {
+  min-height: 42px; padding: 10px 17px; border: 0; border-radius: 8px;
+  background: #191c1d; color: #fff; font-size: 13px; font-weight: 590; cursor: pointer;
+}
+.me-primary-action:hover { background: #303436; }
+.me-primary-action:disabled { background: #9b9d9e; cursor: not-allowed; }
+.me-actions .me-link-action { min-height: 42px; }
+.me-outcome { margin: 0; color: var(--me-muted); font-size: 12px; line-height: 1.55; }
+.me-outcome a { margin-left: 4px; color: var(--me-text); }
+.me-error { margin: 0; color: var(--me-danger); font-size: 13px; }
+.me-notice { margin: 11px 0 0; color: #415a70; font-size: 13px; }
+.me-queue { min-width: 0; }
+.me-queue-head { min-height: 36px; margin-bottom: 5px; }
+.me-queue-head h3 { margin: 0; color: var(--me-ink); font-size: 14px; font-weight: 640; }
+.me-queue-head > span { font-variant-numeric: tabular-nums; }
+.me-queue-list { display: grid; gap: 2px; max-height: 580px; overflow-y: auto; }
+.me-queue-item {
+  display: grid; gap: 5px; width: 100%; min-width: 0; padding: 10px 11px; border-radius: 7px; text-align: left;
+}
+.me-queue-item:hover { background: var(--me-hover); }
+.me-queue-item[aria-current="true"] { background: var(--me-selected); }
+.me-queue-item > span, .me-queue-item small { color: var(--me-muted); font-size: 11px; line-height: 1.45; }
+.me-queue-item strong { color: var(--me-ink); font-size: 12px; font-weight: 590; line-height: 1.45; overflow-wrap: anywhere; }
+.me-queue-item small { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+
+.me-handoff { display: grid; gap: 7px; padding: 11px 12px; border-radius: 8px; background: #fff; color: var(--me-text); font-size: 13px; line-height: 1.55; }
+.me-handoff > strong { color: var(--me-ink); font-weight: 630; }
+.me-handoff > div { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; }
+.me-handoff a, .me-handoff button { padding: 4px 0; color: var(--me-text); font: inherit; font-weight: 580; text-decoration: underline; text-underline-offset: 3px; }
+.me-handoff a:hover, .me-handoff button:hover { color: var(--me-ink); }
+
+.me-empty-panel { display: grid; gap: 12px; max-width: 830px; padding: 21px 23px; border-radius: 12px; background: var(--me-panel); }
+.me-empty-panel h2 { margin: 0; font-size: 20px; font-weight: 640; }
+.me-empty-panel > p { margin: 0; color: var(--me-text); font-size: 14px; line-height: 1.65; }
+.me-empty-inline { margin: 4px 0 12px; color: var(--me-muted); font-size: 13px; line-height: 1.55; }
+.me-discover { display: grid; grid-template-columns: minmax(145px, .78fr) minmax(190px, 1fr) minmax(220px, 1.35fr) auto; align-items: end; gap: 12px; padding-top: 5px; }
+.me-platform-picks { min-width: 0; margin: 0; padding: 0; border: 0; }
+.me-platform-picks legend { margin-bottom: 7px; color: var(--me-ink); font-size: 13px; font-weight: 590; }
+.me-platform-picks > div { display: flex; min-height: 41px; align-items: center; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 7px; background: var(--me-hover); }
+.me-platform-picks label { display: inline-flex; align-items: center; min-height: 34px; padding: 5px 9px; border-radius: 5px; color: var(--me-text); font-size: 12px; cursor: pointer; }
+.me-platform-picks input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.me-platform-picks label:has(input:checked) { background: var(--me-selected); color: var(--me-ink); font-weight: 590; }
+.me-platform-picks label:has(input:focus-visible) { outline: 2px solid var(--me-focus); outline-offset: 2px; }
+.me-readonly-toggle { display: inline-flex; grid-column: 1 / -1; align-items: center; gap: 8px; min-height: 34px; width: fit-content; color: var(--me-muted); font-size: 13px; cursor: pointer; }
+.me-readonly-toggle input { width: 16px; height: 16px; margin: 0; accent-color: #4e5052; }
+.me-readonly-toggle input:focus-visible { outline: 2px solid var(--me-focus); outline-offset: 2px; }
+.me-field select { padding-right: 30px; }
+.me-discover-drawer { margin: 0 0 16px; padding: 0 0 13px; }
+.me-discover-drawer summary { width: fit-content; min-height: 34px; padding: 7px 1px; color: var(--me-text); font-size: 13px; font-weight: 560; cursor: pointer; }
+.me-discover-drawer summary:hover { color: var(--me-ink); }
+.me-query-field { grid-column: span 1; }
+.me-discover > .me-primary-action { white-space: nowrap; }
+.me-empty, .me-muted { margin: 0; color: var(--me-muted); font-size: 13px; line-height: 1.6; }
+
+.me-topics { margin-top: 20px; padding: 10px 0 3px; }
+.me-topics summary, .me-source-details summary {
+  display: flex; align-items: baseline; gap: 9px; width: fit-content; min-height: 36px;
+  color: var(--me-text); font-size: 13px; font-weight: 570; cursor: pointer;
+}
+.me-topics summary > span, .me-source-details summary > span { color: var(--me-muted); font-size: 12px; font-weight: 400; }
+.me-topics ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 25px; padding: 9px 0 0 20px; margin: 0; }
+.me-topics li { min-width: 0; padding: 5px 0 9px; color: var(--me-muted); }
+.me-topic-meta { display: flex; align-items: center; gap: 7px; font-size: 11px; }
+.me-topics h3 { margin: 5px 0; color: var(--me-ink); font-size: 14px; font-weight: 590; line-height: 1.5; overflow-wrap: anywhere; }
+.me-topics h3 a { color: inherit; text-decoration: none; }
+.me-topics h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.me-topics p, .me-topics li > small { display: block; margin: 4px 0; color: var(--me-text); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.me-source-details { margin-top: 10px; }
+.me-source-details summary { color: var(--me-muted); font-size: 12px; font-weight: 500; }
+.me-source-list { display: grid; max-width: 790px; gap: 4px; padding-top: 4px; }
+.me-source-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; min-height: 29px; color: var(--me-muted); font-size: 12px; }
+.me-source-id { display: inline-flex; align-items: center; gap: 6px; color: var(--me-text); }
+.me-source-result { overflow-wrap: anywhere; }
+.me-source-result a { margin-left: 6px; color: var(--me-text); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
+
+@media (max-width: 920px) {
+  .me-review-layout { grid-template-columns: minmax(0, 1fr) 210px; gap: 14px; }
+  .me-discover { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .metrics-tabs { gap: 2px 4px; overflow: visible; flex-wrap: wrap; }
+  .metrics-tab-btn { flex: 0 0 auto; font-size: 12.5px; padding-inline: 9px; }
+  .me-heading { align-items: flex-start; gap: 10px; padding: 14px 0 16px; }
+  .me-heading h1 { font-size: 24px; }
+  .me-heading > div > p:last-child { font-size: 13px; }
+  .me-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; }
+  .me-overview button { display: grid; gap: 2px; justify-items: start; min-height: 52px; padding: 6px 7px; font-size: 11px; }
+  .me-overview strong { font-size: 15px; }
+  .me-review-layout { grid-template-columns: minmax(0, 1fr); }
+  .me-review { padding: 15px; }
+  .me-queue { grid-row: 1; }
+  .me-queue-list { display: flex; overflow-x: auto; max-height: none; padding: 0 0 3px; scroll-snap-type: x proximity; }
+  .me-queue-item { flex: 0 0 min(220px, 64vw); scroll-snap-align: start; }
+  .me-discover { grid-template-columns: minmax(0, 1fr); }
+  .me-discover > * { min-width: 0; }
+  .me-discover > .me-primary-action { width: fit-content; }
+  .me-topics ol { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .me-heading > .me-link-action { flex: none; font-size: 12px; }
+  .me-actions { column-gap: 8px; }
+  .me-actions .me-primary-action { padding-inline: 12px; }
+  .me-pause-banner { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 10px 11px; }
+  .me-pause-banner span { grid-column: 1; }
+}
+
+@media (max-width: 389px) {
+  body:has(.me-engagement) .topbar-right {
+    width: 100%; max-width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 8px;
+  }
+  body:has(.me-engagement) .topbar-right .search-input { width: min(180px, 100%); max-width: 100%; }
+}
+@media (max-width: 360px) {
+  .me-overview button { padding-inline: 5px; }
+  .me-overview button span { font-size: 10px; }
+  .me-review { padding: 13px 12px; }
+  .me-source-line { gap: 6px 9px; }
+  .me-actions { gap: 4px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metrics-tab-btn { transition: none; }
+}
+</style></head><body><header class="demo-shell"><div class="demo-line"><strong>We Media · 离线演练</strong><span>虚构样例，不连接账号，不会发送</span><div><button type="button" data-pause>开始审批演练</button><button type="button" data-reset>重新体验</button></div></div></header><main class="metrics-view"></main><dialog aria-labelledby="demo-title"><h2 id="demo-title"></h2><p></p><div class="actions"><button type="button" data-close>关闭</button><button type="button" data-issue>生成样例回执</button></div></dialog><noscript>请在浏览器中启用 JavaScript 后打开本地演练。</noscript><script type="module">const diagram="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4NDAgMTk0IiB3aWR0aD0iODQwIiBoZWlnaHQ9IjE5NCI+PHJlY3Qgd2lkdGg9Ijg0MCIgaGVpZ2h0PSIxOTQiIHJ4PSIxNiIgZmlsbD0iI2Y2ZjdmOCIvPjxnIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiPjx0ZXh0IHg9IjQyIiB5PSI1NCIgZm9udC13ZWlnaHQ9IjUwMCIgZm9udC1zaXplPSIyMyIgZmlsbD0iIzZiNmU3MCI+6K+75Lmm5pGY5b2VICAgLyAgIOS4ieatpeeVmeWlveWHuuWkhDwvdGV4dD48cmVjdCB4PSI0MiIgeT0iODQiIHdpZHRoPSIyMjIiIGhlaWdodD0iNzUiIHJ4PSIxMiIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjY0IiB5PSIxMzEiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiM3OTg0OGQiPjAxPC90ZXh0Pjx0ZXh0IHg9IjExNyIgeT0iMTMxIiBmb250LXdlaWdodD0iNjAwIiBmb250LXNpemU9IjI2IiBmaWxsPSIjMjUyNzJhIj7orrDkuIvkuablkI08L3RleHQ+PHRleHQgeD0iMjcyIiB5PSIxMzAiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiM2NjYiPuKGkjwvdGV4dD48cmVjdCB4PSIzMDYiIHk9Ijg0IiB3aWR0aD0iMjIyIiBoZWlnaHQ9Ijc1IiByeD0iMTIiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSIzMjgiIHk9IjEzMSIgZm9udC1zaXplPSIyNiIgZmlsbD0iIzc5ODQ4ZCI+MDI8L3RleHQ+PHRleHQgeD0iMzgxIiB5PSIxMzEiIGZvbnQtd2VpZ2h0PSI2MDAiIGZvbnQtc2l6ZT0iMjYiIGZpbGw9IiMyNTI3MmEiPuagh+iusOmhteeggTwvdGV4dD48dGV4dCB4PSI1MzYiIHk9IjEzMCIgZm9udC1zaXplPSIyNCIgZmlsbD0iIzY2NiI+4oaSPC90ZXh0PjxyZWN0IHg9IjU3MCIgeT0iODQiIHdpZHRoPSIyMjIiIGhlaWdodD0iNzUiIHJ4PSIxMiIgZmlsbD0iI2ZmZiIvPjx0ZXh0IHg9IjU5MiIgeT0iMTMxIiBmb250LXNpemU9IjI2IiBmaWxsPSIjNzk4NDhkIj4wMzwvdGV4dD48dGV4dCB4PSI2NDUiIHk9IjEzMSIgZm9udC13ZWlnaHQ9IjYwMCIgZm9udC1zaXplPSIyNiIgZmlsbD0iIzI1MjcyYSI+56Gu6K6k5Ye65aSEPC90ZXh0PjwvZz48L3N2Zz4=";const memory=new Map();const memStore={getItem:key=>memory.get(key),setItem:(key,v)=>memory.set(key,v)};;
+const PLATFORMS = {youtube:['YouTube','youtube.png'],x:['X','x.png']};
+
+const PLATFORM_NAMES = Object.freeze(Object.fromEntries(Object.entries(PLATFORMS).map(([id, [name]]) => [id, name])));
+
+function platformLogo(platform) {
+  return ({"x": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAB90lEQVR42u1XMZaCMBAddxvL2FnmCLGj5Agp6bS0E08gN4AbYGeJrRWtXY6AN4iWVn+r8JBESFz3bbGb96ZgIMxn/syfMCEi0C+uD/rl9Q/AAlBVFQFwmpQyOIBSanQvusYYQ9M00Fojy7LWtNbQWoNzjv6eZ5bnOQAgy7Kh52xnHMcAgDRNW99qtQIA1HXtFXy32/kEdwMgIhRFAQAQQrS+/X5vAXPZZrMBAFRV5QPWfcNQ0TQNGGMWPc+oEEIAwMO+lwB0qcjz3PK5qOCct6ADamX4AUNFHMeWr0uFCR5aqKMAGGNQSllUKKXaYOa6D/QtALq8dotKCAGtNZRSKMvSqzhfBkBESNPUCmJ8nu32PQBEhLquLY7run419eEAOOfQWj90gPEFtN2DfRJR5qvr1+uV7vc7rddrut1udD6fW1+SJDSdTul0OgXPC7yShb5KVlX1c13Qb0kAVtpdyvl2AOYr0zRtO8Clkl3f2wC4ppsr7UYlpZTvA2CCF0URNLC+PYyICFJKAIBSanBglWVpKafn2WG84semm0n7crkcVM4gACGj9dk5waWcXgDMC/u97nN2cKnkEBVOJTwcDhRFEW23Wzoej15qdrlcaDabUZIkxDmnxWJBQgiaz+cURVGrnKNKGHCYHMxcfz2jYvL/b/jnAXwB5VpMba3lbQcAAAAASUVORK5CYII=", "youtube": "data:image/png;base64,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"})[platform]||"";
+}
+
+function platformMark(platform, size = 20) {
+  if (!Object.hasOwn(PLATFORMS, platform)) return '';
+  const image = platformLogo(platform);
+  return `<img class="platform-mark" data-platform-mark="${platform}" src="${image}" width="${size}" height="${size}" alt="" decoding="async">`;
+}
+
+;
+const BRAND_LOGOS = {};
+
+const NOT_A_BRAND = new Set(['all', '全部品牌', '待分配', '品牌未归档', '']);
+const HTML_ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escape = (text) => String(text).replace(/[&<>"']/g, (value) => HTML_ESCAPE[value]);
+
+function initials(label) {
+  const name = label.trim();
+  const words = name.replace(/([a-z])([A-Z])/g, '$1 $2').split(/[\s_-]+/).filter(Boolean);
+  return (/^[\p{Script=Han}]/u.test(name) || words.length < 2
+    ? Array.from(name).slice(0, 2).join('')
+    : words.slice(0, 2).map((word) => Array.from(word)[0]).join('')
+  ).toUpperCase();
+}
+
+function imageMark({ label, source, size, className }) {
+  return `<span class="identity-mark ${className}" style="--identity-size:${size}px" aria-hidden="true" title="${source ? escape(label) : '按名称显示'}">
+    <span>${escape(initials(label))}</span>${source ? `<img src="${escape(source)}" data-identity-image alt="" width="${size}" height="${size}" decoding="async" referrerpolicy="no-referrer">` : ''}
+  </span>`;
+}
+
+function brandLogo(brand) {
+  return Object.hasOwn(BRAND_LOGOS, brand) ? '/icons/brands/' + BRAND_LOGOS[brand] : '';
+}
+
+function brandMark(brand, size = 18) {
+  if (typeof brand !== 'string' || NOT_A_BRAND.has(brand)) return '';
+  const logo = brandLogo(brand);
+  return imageMark({ label: brand, source: logo, size, className: 'brand-mark' });
+}
+
+function accountMark(account, size = 20) {
+  const label = String(account?.display_name || account?.account_id || '').trim();
+  if (!label) return '';
+  const avatar = typeof account.avatar_url === 'string' && /^(?:https:\/\/|\/icons\/accounts\/)/.test(account.avatar_url)
+    ? account.avatar_url : '';
+  return imageMark({ label, source: avatar, size, className: size === 36 ? 'account-avatar account-avatar-large' : 'account-avatar' });
+}
+
+;
+
+
+
+const API = '/api/engagement';
+const STATUS = {
+  pending: '待审阅', deferred: '稍后处理', dismissed: '已忽略',
+  handoff: '已交接，待核验', unverified: '待核验', verified: '已核验'
+};
+const LISTS = {
+  pending: ['待审阅', item => item.status === 'pending'],
+  handoff: ['待核验', item => ['handoff', 'unverified'].includes(item.status)],
+  deferred: ['稍后处理', item => item.status === 'deferred'],
+  closed: ['已处理', item => ['verified', 'dismissed'].includes(item.status)]
+};
+
+function safeUrl(value) {
+  if(value===diagram)return value;
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value, "https://demo.invalid");
+    if(url.origin!=="https://demo.invalid")return "";
+    if (url.origin === "https://demo.invalid" && url.pathname.split('/').includes('..')) return '';
+    return url.href;
+  } catch { return ''; }
+}
+
+function storageRead() {
+  try { return JSON.parse(memStore.getItem('wemedia.engagement.drafts') || '{}'); }
+  catch { return {}; }
+}
+
+function storageWrite(drafts) {
+  try { memStore.setItem('wemedia.engagement.drafts', JSON.stringify(drafts)); }
+  catch { /* Session storage can be unavailable in a private browsing context. */ }
+}
+
+function storageReadStale() {
+  try { return JSON.parse(memStore.getItem('wemedia.engagement.stale-drafts') || '{}'); }
+  catch { return {}; }
+}
+
+function storageWriteStale(drafts) {
+  try { memStore.setItem('wemedia.engagement.stale-drafts', JSON.stringify(drafts)); }
+  catch { /* Session storage can be unavailable in a private browsing context. */ }
+}
+
+function ensureState(ctx) {
+  const page = ctx.state.engagement ??= {
+    snapshot: null, loading: false, loaded: false, error: '',
+    query: '', productId: '', platform: 'all', readOnlySearch: false, filter: 'pending', selectedId: '',
+    drafts: storageRead(), staleDrafts: storageReadStale(), handoffs: {}, busyId: '', sourcesExpanded: false,
+    openTopics: false, notice: '', actionError: null, showDiscover: false
+  };
+  page.drafts ??= storageRead();
+  page.staleDrafts ??= storageReadStale();
+  page.handoffs ??= {};
+  return page;
+}
+
+function snapshotOf(value, page) {
+  if (!value?.ok) throw new Error(value?.error || '主动互动数据暂不可用');
+  page.snapshot = {
+    summary: value.summary || {}, products: Array.isArray(value.products) ? value.products : [],
+    items: Array.isArray(value.items) ? value.items : [], report: value.report || null
+  };
+  if (!page.productId) {
+    const branded = page.snapshot.products.filter(product => product.brand);
+    if (branded.length === 1) page.productId = branded[0].slug;
+    else if (page.snapshot.products.length === 1) page.productId = page.snapshot.products[0].slug;
+  }
+  const visible = visibleItems(page);
+  if (!visible.some(item => item.id === page.selectedId)) page.selectedId = visible[0]?.id || '';
+  page.loaded = true;
+}
+
+function visibleItems(page) {
+  const filter = LISTS[page.filter]?.[1] || LISTS.pending[1];
+  return (page.snapshot?.items || []).filter(filter);
+}
+
+function selectedItem(page) {
+  return visibleItems(page).find(item => item.id === page.selectedId) || visibleItems(page)[0] || null;
+}
+
+function itemDraft(page, item) {
+  const stored = page.drafts[item.id];
+  const saved = stored?.version === item.version ? stored : null;
+  return {
+    reply: saved && Object.hasOwn(saved, 'reply') ? saved.reply : item.reply || '',
+    account_id: saved && Object.hasOwn(saved, 'account_id') ? saved.account_id : item.account_id || '',
+    image_id: saved && Object.hasOwn(saved, 'image_id') ? saved.image_id : item.image_id || '',
+    receipt_url: saved && Object.hasOwn(saved, 'receipt_url') ? saved.receipt_url : item.receipt_url || ''
+  };
+}
+
+function currentDraft(page, item) {
+  return page.drafts[item.id] || {
+    reply: item.reply || '', account_id: item.account_id || '',
+    image_id: item.image_id || '', receipt_url: item.receipt_url || ''
+  };
+}
+
+function currentHandoff(page, item, draft) {
+  const handoff = page.handoffs[item.id] || item.handoff;
+  if (!handoff || handoff.version !== item.version || handoff.account_id !== draft.account_id) return null;
+  if (handoff.expires_at && Date.parse(handoff.expires_at) <= Date.now()) return null;
+  return handoff;
+}
+
+function intentLabel(item) {
+  if (item.intent === 'seeking') return '明确求助';
+  if (item.intent === 'need') return '具体需求';
+  if (item.intent === 'discussion') return '相关讨论';
+  return '待确认';
+}
+
+function itemLabel(item) {
+  return ({ post: '推文', video: '视频', comment: '评论' })[item.kind] || '内容';
+}
+
+function productFor(page, item) {
+  return page.snapshot?.products.find(product => product.slug === (item?.product || page.productId)) || null;
+}
+
+function countFor(page, key, fallback) {
+  const value = page.snapshot?.summary?.[key];
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function ensureCurrent(page) {
+  const rows = visibleItems(page);
+  const item = selectedItem(page);
+  return { rows, item, index: item ? rows.findIndex(row => row.id === item.id) : -1 };
+}
+
+function renderSources(report, e, page) {
+  if (!report?.sources?.length) return '';
+  const rows = report.sources.map(source => {
+    const label = PLATFORM_NAMES[source.platform] || source.platform || '来源';
+    const status = ({ ok: '已检索', partial: '部分可用', blocked: '受限', empty: '暂无结果' })[source.status] || '状态未知';
+    const searchUrl = safeUrl(source.search_url);
+    const searchLabel = source.platform === 'x' ? '去 X 搜索 ↗' : '打开来源搜索 ↗';
+    return `<div class="me-source-row"><span class="me-source-id">${platformMark(source.platform, 17)}<span>${e(label)}</span></span><span class="me-source-result">${e(status)}${source.detail ? ` · ${e(source.detail)}` : ''}${searchUrl ? ` <a href="${e(searchUrl)}" target="_blank" rel="noopener noreferrer">${e(searchLabel)}</a>` : ''}</span></div>`;
+  }).join('');
+  return `<details class="me-source-details"${page.sourcesExpanded ? ' open' : ''}>
+    <summary>来源状态 <span>${report.at ? `更新于 ${e(report.at)}` : ''}</span></summary><div class="me-source-list">${rows}</div>
+  </details>`;
+}
+
+function renderTopics(report, e, page) {
+  const topics = Array.isArray(report?.topics) ? report.topics : [];
+  if (!topics.length) return '';
+  return `<details class="me-topics"${page.openTopics ? ' open' : ''}>
+    <summary>相关题材，仅供观察 <span>${topics.length}</span></summary>
+    <ol>${topics.map(topic => {
+      const url = safeUrl(topic.url || topic.channel_url);
+      const p = PLATFORM_NAMES[topic.platform] || topic.platform || '公开内容';
+      return `<li><div class="me-topic-meta">${platformMark(topic.platform, 16)}<span>${e(p)}</span>${topic.author ? `<span>${e(topic.author)}</span>` : ''}</div>
+        <h3>${url ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(topic.title || '打开相关内容')} ↗</a>` : e(topic.title || '相关讨论')}</h3>
+        ${topic.text ? `<p>${e(topic.text)}</p>` : ''}<small>${e(topic.reason || '与所选产品方向相关，当前仅作选题观察。')}</small>${url && ['x', 'youtube'].includes(topic.platform) ? `<button type="button" class="me-inline-link" data-me-topic-url="${e(url)}" data-me-topic-platform="${e(topic.platform)}">${report.read_only ? '只读查找此讨论' : '就此查找'}</button>` : ''}</li>`;
+    }).join('')}</ol>
+  </details>`;
+}
+
+function renderActive(page, ctx, item, rows, index) {
+  const e = ctx.escapeHtml;
+  if (!item) {
+    if (page.loaded && !page.loading && !page.error) {
+      const emptyState = page.notice || (page.filter !== 'pending' ? `「${LISTS[page.filter]?.[0] || '待审阅'}」里目前没有内容。` : '');
+      return emptyState ? `<p class="me-empty-inline" role="status">${e(emptyState)}</p>` : '';
+    }
+    const emptyText = page.loading ? '正在读取外部互动…'
+      : '正在准备主动互动页面…';
+    const emptyContent = page.error ? `<p class="me-error" role="alert">${e(page.error)}</p>` : `<p class="me-empty" role="status">${e(emptyText)}</p>`;
+    return `<section class="me-empty-panel" aria-live="polite">
+      <h2>${page.filter !== 'pending' ? `${e(LISTS[page.filter]?.[0] || '待审阅')}暂无内容` : page.loaded && !page.error ? '目前没有待处理候选' : '发现可以参与的讨论'}</h2>${emptyContent}
+      ${page.notice ? `<p class="me-notice" role="status">${e(page.notice)}</p>` : ''}
+      ${page.error ? '<button type="button" class="me-link-action" data-me-retry>重新加载</button>' : ''}
+      ${page.filter !== 'pending' ? '<button type="button" class="me-link-action" data-me-filter="pending">返回待审阅</button>' : ''}
+    </section>`;
+  }
+
+  const product = productFor(page, item);
+  const platformAccounts = (product?.accounts || []).filter(account => account.platform_id === item.platform);
+  const accountList = platformAccounts.filter(account => account.enabled !== false);
+  const draft = itemDraft(page, item);
+  const staleDraft = page.staleDrafts[item.id] || (page.drafts[item.id]?.version !== item.version ? page.drafts[item.id] : null);
+  const selectedAccount = accountList.find(account => account.account_id === draft.account_id);
+  const originalUrl = safeUrl(item.url || item.parent_url);
+  const busy = page.busyId === item.id;
+  const brandEnabled = product?.enabled === true;
+  const handoff = brandEnabled ? currentHandoff(page, item, draft) : null;
+  const canAttach = item.platform === 'x';
+  const images = canAttach ? (product?.images || []).filter(image => image?.id && safeUrl(image.url)) : [];
+  const image = images.find(candidate => candidate.id === draft.image_id);
+  const candidateItems = rows.map((row, rowIndex) => `<button type="button" class="me-queue-item${row.id === item.id ? ' is-current' : ''}" data-me-select="${e(row.id)}" aria-current="${row.id === item.id}">
+    <span>${e(PLATFORM_NAMES[row.platform] || row.platform)} · ${e(intentLabel(row))}</span><strong>${e(row.title || row.author || itemLabel(row))}</strong><small>${e((row.evidence || row.text || '').slice(0, 92))}</small>
+  </button>`).join('');
+  const accountsMarkup = accountList.length
+    ? `<label class="me-field"><span>使用账号 <small>请选择一个演练账号</small></span><select data-me-account${busy ? ' disabled' : ''}><option value="">先选择账号</option>${accountList.map(account => `<option value="${e(account.account_id)}"${draft.account_id === account.account_id ? ' selected' : ''}>${e([account.display_name, account.handle || account.account_id].filter(Boolean).join(' · '))}</option>`).join('')}</select>${selectedAccount ? `<small class="me-account-mark">${accountMark(selectedAccount, 18)}${e(selectedAccount.handle || selectedAccount.account_id)}</small>` : ''}</label>`
+    : `<p class="me-blocked" role="status">${platformAccounts.length ? `${e(PLATFORM_NAMES[item.platform] || item.platform)} 账号尚未启用。` : `此产品尚未绑定 ${e(PLATFORM_NAMES[item.platform] || item.platform)} 账号。`}完成账号绑定或启用后，才能生成平台核对入口。</p>`;
+  const imagesMarkup = canAttach ? images.length
+    ? `<label class="me-field"><span>配图 <small>可选，X 支持附图</small></span><select data-me-image${busy ? ' disabled' : ''}><option value="">不附图</option>${images.map(candidate => `<option value="${e(candidate.id)}"${candidate.id === draft.image_id ? ' selected' : ''}>${e(candidate.title || '宣传配图')}</option>`).join('')}</select></label>${image ? `<figure class="me-image-preview"><a href="${e(safeUrl(image.url))}" target="_blank" rel="noopener noreferrer"><img src="${e(safeUrl(image.url))}" alt="${e(image.title || '所选配图')}" loading="lazy"></a><figcaption>${e(image.title || '所选配图')} · 仅供人工查看与保存</figcaption></figure>` : ''}`
+    : `<p class="me-muted">目前没有已审核的配图。${product?.images_pending ? `另有 ${Number(product.images_pending)} 张待审素材，` : ''}<button type="button" class="me-inline-link" data-me-repo="${e(product?.repo_id || '')}">去仓库宣传查看素材</button></p>` : '';
+  const disabled = Boolean(item.restriction || !brandEnabled || !accountList.length || !draft.account_id || !draft.reply.trim() || page.busyId === item.id);
+  const statusCopy = ({ seeking: '对方在询问具体做法。', need: '原文包含具体使用场景，但没有邀请推广。先判断是否适合参与。', discussion: '这条讨论与产品方向相关，先核对上下文再决定是否参与。' })[item.intent] || '请先读原句和推荐依据，再判断是否适合参与。';
+  const titleDuplicatesText = item.title && item.text && item.text.trimStart().startsWith(String(item.title).trim());
+  const displayTitle = item.headline || (titleDuplicatesText ? `${PLATFORM_NAMES[item.platform] || item.platform} ${itemLabel(item)}` : item.title) || `${PLATFORM_NAMES[item.platform] || item.platform} ${itemLabel(item)}`;
+  const fullText = String(item.text || '未采集到原文。打开来源核对完整上下文。');
+  const longText = fullText.length > 500;
+  const previous = rows[(index - 1 + rows.length) % rows.length];
+  const next = rows[(index + 1) % rows.length];
+  const needsVerification = ['handoff', 'unverified'].includes(item.status);
+  const lockedHandoff = ['handoff', 'unverified'].includes(item.status);
+  const lockedAccount = platformAccounts.find(account => account.account_id === item.account_id);
+  const lockedHandoffData = brandEnabled ? currentHandoff(page, item, { account_id: item.account_id }) : null;
+  const canRetryHandoff = item.status === 'handoff' && brandEnabled && !safeUrl(item.receipt_url) && !safeUrl(draft.receipt_url) && !lockedHandoffData && !item.restriction;
+  let actionMarkup = '';
+  if (item.status === 'pending' && !brandEnabled) {
+    actionMarkup = `<div class="me-readonly-controls" aria-label="只读讨论处理"><p>此条内容仅供查看。没有生成回复草稿，也没有准备平台入口。</p><div class="me-actions"><button type="button" class="me-link-action" data-me-readonly-action="defer" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>稍后处理</button><button type="button" class="me-link-action" data-me-readonly-action="dismiss" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>忽略</button></div><p class="me-outcome">只读检索不会发表或触达作者。</p><p class="me-error" role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p></div>`;
+  } else if (item.status === 'pending') {
+    actionMarkup = `<form class="me-compose" data-me-item="${e(item.id)}">
+      ${staleDraft?.reply ? `<details class="me-stale-draft"><summary>稿件版本已变化，旧草稿未带入</summary><pre>${e(staleDraft.reply)}</pre><button type="button" class="me-link-action" data-me-restore-draft>将旧草稿复制到当前版本</button></details>` : ''}
+      ${accountsMarkup}
+      <label class="me-field"><span>拟回复 <small>请保持具体、有帮助，并回应这条原文</small></span><textarea data-me-reply rows="4" maxlength="10000" placeholder="拟回复内容"${busy ? ' disabled' : ''}>${e(draft.reply)}</textarea></label>
+      ${imagesMarkup}
+      ${canAttach && draft.image_id ? '<p class="me-muted">所选配图需在平台手动添加。打开 X 回复入口不会自动附图。</p>' : ''}
+      ${item.restriction ? `<p class="me-blocked" role="alert">${e(item.restriction)}</p>` : ''}
+      <div class="me-actions"><button type="submit" name="me-action" value="save" class="me-link-action"${busy ? ' disabled' : ''}>保存草稿</button><button type="submit" name="me-action" value="handoff" class="me-primary-action"${disabled ? ' disabled' : ''}>${busy ? '正在准备…' : '确认并模拟核对'}</button><button type="submit" name="me-action" value="defer" class="me-link-action"${busy ? ' disabled' : ''}>稍后处理</button><button type="submit" name="me-action" value="dismiss" class="me-link-action"${busy ? ' disabled' : ''}>忽略</button></div>
+      <p class="me-outcome">所有操作只作用于本页，刷新后重置。</p>
+      <p class="me-error" data-me-error role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p>
+    </form>`;
+  } else if (!brandEnabled && ['deferred', 'dismissed'].includes(item.status)) {
+    const stateLabel = item.status === 'deferred' ? '已暂缓' : '已忽略';
+    const dismiss = item.status === 'deferred' ? `<button type="button" class="me-link-action" data-me-readonly-action="dismiss" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>忽略</button>` : '';
+    actionMarkup = `<div class="me-readonly-controls"><p class="me-outcome">此项${stateLabel}。宣传暂停期间无法还原为待审。</p>${dismiss}<p class="me-error" role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p></div>`;
+  } else if (item.status === 'deferred') {
+    actionMarkup = `<div class="me-readonly-controls"><p>此项已暂缓。确认后可恢复处理，或移入已忽略记录。</p><div class="me-actions"><button type="button" class="me-link-action" data-me-readonly-action="restore" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>还原为待审</button><button type="button" class="me-link-action" data-me-readonly-action="dismiss" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>忽略</button></div><p class="me-error" role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p></div>`;
+  } else if (item.status === 'dismissed') {
+    actionMarkup = `<div class="me-readonly-controls"><p class="me-outcome">此项已忽略。可以还原到待审阅。</p><div class="me-actions"><button type="button" class="me-link-action" data-me-readonly-action="restore" data-me-readonly-id="${e(item.id)}"${busy ? ' disabled' : ''}>还原为待审</button></div><p class="me-error" role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p></div>`;
+  } else if (lockedHandoff) {
+    const lockedImage = images.find(candidate => candidate.id === item.image_id);
+    actionMarkup = `<div class="me-locked-handoff"><p><strong>${item.status === 'unverified' ? '样例回执待核验' : '已准备模拟核对'}</strong><span>${e(lockedAccount ? `${lockedAccount.display_name || lockedAccount.handle || lockedAccount.account_id} · ${lockedAccount.handle || ''}` : '原账号记录不可用')}</span></p>
+      ${item.reply ? `<blockquote class="me-original me-locked-reply">${e(item.reply)}</blockquote>` : '<p class="me-muted">未找到已保存的交接正文。</p>'}
+      ${lockedImage ? `<figure class="me-image-preview"><a href="${e(safeUrl(lockedImage.url))}" target="_blank" rel="noopener noreferrer"><img src="${e(safeUrl(lockedImage.url))}" alt="${e(lockedImage.title || '已选配图')}" loading="lazy"></a><figcaption>原交接配图，仅供查看</figcaption></figure>` : ''}
+      ${lockedHandoffData && safeUrl(lockedHandoffData.url) ? `<div class="me-handoff" role="status"><span>打开模拟核对，生成一条离线回执。</span><div><a href="${e(safeUrl(lockedHandoffData.url))}" target="_blank" rel="noopener noreferrer">${item.platform === 'x' ? '模拟打开 X' : '模拟打开 YouTube'} ↗</a>${lockedHandoffData.text ? `<button type="button" data-me-copy>查看样例文字</button>` : ''}</div></div>` : !brandEnabled ? '<p class="me-muted">宣传已暂停，不再提供回复入口。</p>' : ''}
+      ${item.receipt_note ? `<p class="${item.receipt_note === page.notice ? 'me-notice' : 'me-muted'}" role="status">${e(item.receipt_note)}</p>` : ''}
+      <form class="me-compose" data-me-item="${e(item.id)}"><label class="me-field"><span>样例回执链接 <small>由本页的模拟核对生成</small></span><input data-me-receipt type="url" value="${e(draft.receipt_url || item.receipt_url || '')}" placeholder="https://demo.invalid/receipt/…"${busy ? ' disabled' : ''}></label><div class="me-actions"><button type="submit" name="me-action" value="verify" class="me-primary-action"${!safeUrl(draft.receipt_url || item.receipt_url) || busy ? ' disabled' : ''}>核验样例回执</button>${canRetryHandoff ? `<button type="submit" name="me-action" value="handoff" class="me-link-action"${busy ? ' disabled' : ''}>确认重新生成核对入口</button>` : ''}</div><p class="me-outcome">仅核对本页生成的样例回执。${safeUrl(item.receipt_url) ? ` <a href="${e(safeUrl(item.receipt_url))}" target="_blank" rel="noopener noreferrer">查看已登记回执 ↗</a>` : ''}</p><p class="me-error" data-me-error role="alert">${page.actionError?.id === item.id ? e(page.actionError.message) : ''}</p></form>
+    </div>`;
+  } else if (item.status === 'verified') {
+    actionMarkup = `<div class="me-readonly-controls"><p class="me-outcome">此条样例回执已核验。${item.receipt_note ? e(item.receipt_note) : ''}${safeUrl(item.receipt_url) ? ` <a href="${e(safeUrl(item.receipt_url))}" target="_blank" rel="noopener noreferrer">查看核验回执 ↗</a>` : ''}</p></div>`;
+  } else {
+    actionMarkup = `<p class="me-outcome">当前状态：${e(STATUS[item.status] || '只读记录')}。</p>`;
+  }
+  return `<div class="me-review-layout">
+    <section class="me-review" aria-labelledby="me-item-title">
+      <div class="me-review-nav"><span>${e(LISTS[page.filter]?.[0] || '待审阅')} · ${index + 1} / ${rows.length}</span><span><button type="button" data-me-step="-1" aria-label="上一项">←</button><button type="button" data-me-step="1" aria-label="下一项">→</button></span></div>
+      <div class="me-source-line"><span class="me-platform">${platformMark(item.platform, 20)}<strong>${e(PLATFORM_NAMES[item.platform] || item.platform)}</strong></span><span>${brandMark(product?.name, 18)}${e(product?.name || item.product || '未指定产品')}</span><span>${e(itemLabel(item))}</span><span class="me-intent ${item.intent === 'seeking' ? 'is-seeking' : ''}">${e(intentLabel(item))}</span></div>
+      <div class="me-who">${item.author ? `<span>${e(item.author)}</span>` : ''}${item.published_at ? `<time>${e(ctx.formatTime ? ctx.formatTime(item.published_at) : item.published_at)}</time>` : ''}${originalUrl ? `<a href="${e(originalUrl)}" target="_blank" rel="noopener noreferrer">查看样例原文 ↗</a>` : '<span>原帖地址不可用</span>'}</div>
+      <h2 id="me-item-title">${e(displayTitle)}</h2>
+      ${longText ? `<details class="me-original-details"><summary>展开原文 <span>${fullText.length.toLocaleString('zh-CN')} 字</span></summary><blockquote class="me-original">${e(fullText)}</blockquote></details>` : `<blockquote class="me-original">${e(fullText)}</blockquote>`}
+      ${item.evidence ? `<p class="me-evidence"><strong>匹配原句</strong>「${e(item.evidence)}」</p>` : ''}
+      <p class="me-rationale">${e(item.reason || statusCopy)}</p>
+      ${item.restriction ? `<p class="me-blocked" role="alert">${e(item.restriction)}</p>` : ''}
+      ${brandEnabled && product?.images_pending ? `<p class="me-muted">${Number(product.images_pending)} 张宣传图仍在审核中；已审核素材可在审核后选择。</p>` : ''}
+      ${actionMarkup}
+      ${page.notice && !(lockedHandoff && item.receipt_note === page.notice) ? `<p class="me-notice" role="status">${e(page.notice)}</p>` : ''}
+    </section>
+    <aside class="me-queue" aria-label="候选项目">
+      <div class="me-queue-head"><h3>逐项处理</h3><span>${rows.length} 项</span></div>
+      <div class="me-queue-list">${candidateItems}</div>
+    </aside>
+  </div>`;
+}
+
+function render(page, ctx, host) {
+  const e = ctx.escapeHtml;
+  const products = page.snapshot?.products || [];
+  const { item, rows, index } = ensureCurrent(page);
+  const pending = countFor(page, 'pending', page.snapshot?.items.filter(row => row.status === 'pending').length || 0);
+  const handoff = countFor(page, 'handoff', page.snapshot?.items.filter(row => ['handoff', 'unverified'].includes(row.status)).length || 0);
+  const deferred = countFor(page, 'deferred', page.snapshot?.items.filter(row => row.status === 'deferred').length || 0);
+  const closed = countFor(page, 'closed', page.snapshot?.items.filter(row => ['verified', 'dismissed'].includes(row.status)).length || 0);
+  const report = page.snapshot?.report;
+  const reportLine = report ? `<p class="me-report-line"><strong>${report.read_only ? '本轮只读查找' : '本轮查找'}</strong>${report.query ? `“${e(report.query)}”` : '按产品能力查找'}<span>${report.read_only ? `${Number(report.matched || 0)} 条相关讨论 · ${Number(report.found || 0)} 条待审候选` : `${Number(report.found || 0)} 条候选 · ${(report.topics || []).length} 条仅观察`}</span></p>` : '';
+  const discoverOpen = page.showDiscover || (!rows.length && page.loaded && !page.error);
+  const selectedProduct = products.find(product => product.slug === page.productId);
+  const promotionPaused = Boolean(selectedProduct && selectedProduct.enabled !== true);
+  const platforms = [['all', 'X 与 YouTube'], ['x', 'X'], ['youtube', 'YouTube']];
+  const productOptions = products.length === 1
+    ? `<option value="${e(products[0].slug)}" selected>${e(products[0].name || products[0].slug)}</option>`
+    : `<option value=""${!page.productId ? ' selected' : ''} disabled>选择产品</option>${products.map(product => `<option value="${e(product.slug)}"${product.slug === page.productId ? ' selected' : ''}>${e(product.name || product.slug)}</option>`).join('')}`;
+  host.innerHTML = `<section class="me-engagement" aria-labelledby="me-heading">
+    <header class="me-heading"><div><p>CEO · 外部互动</p><h1 id="me-heading">找到值得回应的讨论</h1><p>${promotionPaused ? '从 X 和 YouTube 的公开讨论里，查看大家想解决什么问题。' : '优先查看明确求助。逐条核对原文、产品和账号，再决定是否准备回复。'}</p></div><button type="button" class="me-link-action" data-me-reload${page.loading ? ' disabled' : ''}>重新读取</button></header>
+    <div class="me-overview" role="group" aria-label="互动进度"><button type="button" data-me-filter="pending" aria-pressed="${page.filter === 'pending'}"><strong>${pending}</strong><span>待审阅</span></button><button type="button" data-me-filter="handoff" aria-pressed="${page.filter === 'handoff'}"><strong>${handoff}</strong><span>待核验</span></button><button type="button" data-me-filter="deferred" aria-pressed="${page.filter === 'deferred'}"><strong>${deferred}</strong><span>稍后</span></button><button type="button" data-me-filter="closed" aria-pressed="${page.filter === 'closed'}"><strong>${closed}</strong><span>已处理</span></button></div>
+    ${promotionPaused ? '<p class="me-pause-banner" role="status"><strong>宣传已暂停</strong><span>只查看原文，不拟稿、不联系作者。</span></p>' : ''}
+    ${reportLine}
+    ${products.length ? `<details class="me-discover-drawer"${discoverOpen ? ' open' : ''}><summary>查找公开讨论</summary><form class="me-discover" data-me-discover>
+      <label class="me-field"><span>代表产品</span><select data-me-product aria-label="选择代表产品" required>${productOptions}</select></label>
+      <fieldset class="me-platform-picks"><legend>查找平台</legend><div>${platforms.map(([value, label]) => `<label><input type="radio" name="me-platform" value="${value}"${value === page.platform ? ' checked' : ''}><span>${e(label)}</span></label>`).join('')}</div></fieldset>
+      <label class="me-field me-query-field"><span>查找词或公开链接 <small>留空时按产品能力查找</small></span><input type="search" data-me-query value="${e(page.query)}" placeholder="例如：AI 桌面工作台，或一条公开链接"></label>
+      ${selectedProduct?.enabled === true ? `<label class="me-readonly-toggle"><input type="checkbox" data-me-read-only${page.readOnlySearch ? ' checked' : ''}><span>本次只查找，不拟稿</span></label>` : ''}
+      <button type="submit" class="me-primary-action"${page.loading ? ' disabled' : ''}>${page.loading ? '查找中…' : '查找公开讨论'}</button>
+    </form></details>` : ''}
+    ${renderActive(page, ctx, item, rows, index)}
+    ${renderTopics(page.snapshot?.report, e, page)}
+    ${renderSources(page.snapshot?.report, e, page)}
+  </section>`;
+  bind(page, ctx, host);
+}
+
+async function loadSnapshot(page, ctx, host) {
+  if (page.loading) return;
+  page.loading = true; page.error = ''; page.notice = ''; render(page, ctx, host);
+  try { snapshotOf(await ctx.apiJson(API), page); }
+  catch (error) { page.error = error.message || '主动互动数据暂不可用'; }
+  finally { page.loading = false; render(page, ctx, host); }
+}
+
+function persist(page, id) {
+  const draft = page.drafts[id];
+  if (!draft) return;
+  storageWrite(page.drafts);
+}
+
+function saveField(page, item, field, value) {
+  if (page.drafts[item.id]?.version !== item.version) {
+    if (page.drafts[item.id]) {
+      page.staleDrafts[item.id] = page.drafts[item.id];
+      storageWriteStale(page.staleDrafts);
+    }
+    page.drafts[item.id] = { ...itemDraft(page, item), version: item.version };
+  }
+  page.drafts[item.id][field] = value;
+  persist(page, item.id);
+}
+
+function updateActionAvailability(page, host, item) {
+  const draft = currentDraft(page, item);
+  const product = productFor(page, item);
+  const accounts = (product?.accounts || []).filter(account => account.platform_id === item.platform && account.enabled !== false);
+  const handoff = host.querySelector('button[name="me-action"][value="handoff"]');
+  if (handoff && item.status === 'handoff') {
+    const canRetry = product?.enabled === true && !safeUrl(draft.receipt_url || item.receipt_url) && !currentHandoff(page, item, { account_id: item.account_id }) && !item.restriction;
+    handoff.hidden = !canRetry;
+    handoff.disabled = !canRetry || page.busyId === item.id;
+  } else if (handoff) {
+    handoff.hidden = false;
+    handoff.disabled = Boolean(item.restriction || product?.enabled !== true || !accounts.some(account => account.account_id === draft.account_id) || !draft.reply.trim() || page.busyId === item.id);
+  }
+  const verify = host.querySelector('button[name="me-action"][value="verify"]');
+  if (verify) verify.disabled = !safeUrl(draft.receipt_url) || page.busyId === item.id;
+}
+
+async function performAction(page, ctx, host, item, form, action) {
+  const errorEl = form?.querySelector?.('[data-me-error]');
+  if (errorEl) errorEl.textContent = '';
+  const draft = currentDraft(page, item);
+  const product = productFor(page, item);
+  const current = page.snapshot?.items.find(row => row.id === item.id) || item;
+  const retryHandoff = current.status === 'handoff' && product?.enabled === true && !safeUrl(current.receipt_url) && !safeUrl(draft.receipt_url) && !currentHandoff(page, current, { account_id: current.account_id }) && !current.restriction;
+  const allowed = {
+    pending: ['save', 'defer', 'dismiss', ...(product?.enabled === true ? ['handoff'] : [])],
+    deferred: product?.enabled === true ? ['restore', 'dismiss'] : ['dismiss'],
+    dismissed: product?.enabled === true ? ['restore'] : [],
+    handoff: ['verify', ...(retryHandoff ? ['handoff'] : [])],
+    unverified: ['verify'],
+    verified: []
+  }[current.status] || [];
+  if (!allowed.includes(action)) return;
+  if (['save', 'handoff'].includes(action) && product?.enabled !== true) {
+    if (errorEl) errorEl.textContent = '宣传已暂停。当前仅开放只读查找，不生成回复草稿或平台入口。';
+    return;
+  }
+  if (action === 'handoff') {
+    const lockedRetry = current.status === 'handoff';
+    const accountId = lockedRetry ? current.account_id : draft.account_id;
+    const reply = lockedRetry ? current.reply : draft.reply;
+    if (!accountId || !reply?.trim()) {
+      if (errorEl) errorEl.textContent = '请先选择已绑定的发布账号，并准备回复正文。'; return;
+    }
+    if (current.restriction) { if (errorEl) errorEl.textContent = current.restriction; return; }
+  }
+  const receiptUrl = draft.receipt_url || current.receipt_url || '';
+  if (action === 'verify' && !safeUrl(receiptUrl)) {
+    if (errorEl) errorEl.textContent = '请先生成样例回执链接，再核验状态。'; return;
+  }
+  page.busyId = item.id; page.actionError = null; render(page, ctx, host);
+  try {
+    const lockedHandoff = ['handoff', 'unverified'].includes(current.status);
+    const payload = {
+      version: current.version,
+      action,
+      reply: lockedHandoff ? (current.reply || '') : product?.enabled === true ? draft.reply : '',
+      account_id: lockedHandoff ? (current.account_id || '') : product?.enabled === true ? draft.account_id : '',
+      image_id: lockedHandoff ? (current.image_id || '') : product?.enabled === true ? draft.image_id : '',
+      ...(action === 'handoff' ? { confirm: true } : {}),
+      ...(action === 'verify' ? { receipt_url: receiptUrl } : {})
+    };
+    const response = await ctx.apiJson(`${API}/items/${encodeURIComponent(item.id)}/decision`, { method: 'POST', body: payload });
+    if (response?.handoff) {
+      page.handoffs[item.id] = response.handoff;
+    }
+    const updatedItem = response?.items?.find(row => row.id === item.id);
+    if (action === 'handoff') page.filter = 'handoff';
+    else if (action === 'verify') page.filter = updatedItem?.status === 'verified' ? 'closed' : 'handoff';
+    else if (action === 'restore') page.filter = 'pending';
+    snapshotOf(response, page);
+    page.notice = action === 'save' ? '样例已暂存到本页。'
+      : action === 'handoff' ? '演练入口已准备好。全程离线。'
+        : action === 'verify' ? (updatedItem?.status === 'verified' ? '样例回执链接已核验。' : updatedItem?.receipt_note || '尚未确认样例回执链接。该条仍保留在待核验。')
+          : action === 'defer' ? '已移到稍后处理。'
+            : action === 'restore' ? '已还原到待审阅。' : '已移至已处理记录。';
+    if (['handoff', 'verify', 'restore'].includes(action)) page.selectedId = item.id;
+    delete page.drafts[item.id];
+    delete page.staleDrafts[item.id];
+    storageWrite(page.drafts);
+    storageWriteStale(page.staleDrafts);
+    page.actionError = null;
+    if (action === 'restore') { page.filter = 'pending'; page.selectedId = item.id; }
+  } catch (error) {
+    page.notice = '';
+    page.actionError = { id: item.id, message: error.message || '保存失败，请重新读取后核对当前版本。' };
+  } finally {
+    page.busyId = '';
+    render(page, ctx, host);
+  }
+}
+
+function bind(page, ctx, host) {
+  if (host.dataset.engagementBound === 'true') return;
+  host.dataset.engagementBound = 'true';
+  host.addEventListener('change', event => {
+    const target = event.target;
+    if (target.matches('[data-me-product]')) { page.productId = target.value; render(page, ctx, host); host.querySelector('[data-me-product]')?.focus(); return; }
+    if (target.matches('[data-me-read-only]')) { page.readOnlySearch = target.checked; return; }
+    if (target.name === 'me-platform') { page.platform = target.value; return; }
+    const item = selectedItem(page);
+    if (!item) return;
+    if (target.matches('[data-me-account]')) { saveField(page, item, 'account_id', target.value); render(page, ctx, host); host.querySelector('[data-me-account]')?.focus(); }
+    else if (target.matches('[data-me-image]')) { saveField(page, item, 'image_id', target.value); render(page, ctx, host); host.querySelector('[data-me-image]')?.focus(); }
+    else if (target.matches('[data-me-receipt]')) saveField(page, item, 'receipt_url', target.value.trim());
+  });
+  host.addEventListener('input', event => {
+    if (event.target.matches('[data-me-query]')) { page.query = event.target.value; return; }
+    const item = selectedItem(page);
+    if (!item) return;
+    if (event.target.matches('[data-me-reply]')) { saveField(page, item, 'reply', event.target.value); updateActionAvailability(page, host, item); }
+    else if (event.target.matches('[data-me-receipt]')) { saveField(page, item, 'receipt_url', event.target.value.trim()); updateActionAvailability(page, host, item); }
+  });
+  host.addEventListener('toggle', event => {
+    if (event.target.matches('.me-topics')) page.openTopics = event.target.open;
+    if (event.target.matches('.me-source-details')) page.sourcesExpanded = event.target.open;
+  }, true);
+  host.addEventListener('submit', async event => {
+    if (event.target.matches('[data-me-discover]')) {
+      event.preventDefault();
+      page.productId = event.target.querySelector('[data-me-product]')?.value || page.productId;
+      page.query = event.target.querySelector('[data-me-query]')?.value || '';
+      page.platform = event.target.querySelector('[name="me-platform"]:checked')?.value || 'all';
+      page.readOnlySearch = event.target.querySelector('[data-me-read-only]')?.checked === true;
+      const selectedProduct = page.snapshot?.products.find(product => product.slug === page.productId);
+      const readOnly = selectedProduct?.enabled !== true || page.readOnlySearch;
+      page.loading = true; page.error = ''; page.notice = ''; render(page, ctx, host);
+      try {
+        const value = await ctx.apiJson(`${API}/discover`, { method: 'POST', body: { product: page.productId, platform: page.platform, query: page.query.trim(), ...(readOnly ? { read_only: true } : {}) } });
+        snapshotOf(value, page); page.filter = 'pending';
+        const found = Number.isFinite(Number(value.report?.found)) ? Number(value.report.found) : Number(value.summary?.pending || 0);
+        page.notice = value.report ? '' : found ? `本轮发现 ${found} 条候选；待审队列当前共 ${Number(value.summary?.pending || 0)} 项。`
+          : '本轮没有发现新的待审候选。请查看各平台来源状态。';
+      } catch (error) { page.error = error.message || '查找失败，请重试。'; }
+      finally { page.loading = false; render(page, ctx, host); }
+      return;
+    }
+    const form = event.target.closest('[data-me-item]');
+    if (!form) return;
+    event.preventDefault();
+    const item = page.snapshot?.items.find(row => row.id === form.dataset.meItem);
+    if (!item) return;
+    const submitter = event.submitter;
+    await performAction(page, ctx, host, item, form, submitter?.value || 'save');
+  });
+  host.addEventListener('click', async event => {
+    const filter = event.target.closest('[data-me-filter]');
+    if (filter) { page.filter = filter.dataset.meFilter; page.selectedId = ''; page.notice = ''; render(page, ctx, host); return; }
+    const readonlyAction = event.target.closest('[data-me-readonly-action]');
+    if (readonlyAction) {
+      const item = page.snapshot?.items.find(row => row.id === readonlyAction.dataset.meReadonlyId);
+      if (item) await performAction(page, ctx, host, item, null, readonlyAction.dataset.meReadonlyAction);
+      return;
+    }
+    const selectProduct = event.target.closest('[data-me-set-product]');
+    if (selectProduct) { page.productId = selectProduct.dataset.meSetProduct; render(page, ctx, host); return; }
+    const select = event.target.closest('[data-me-select]');
+    if (select) { page.selectedId = select.dataset.meSelect; page.notice = ''; render(page, ctx, host); return; }
+    const step = event.target.closest('[data-me-step]');
+    if (step) {
+      const { rows, index } = ensureCurrent(page);
+      if (rows.length) page.selectedId = rows[(index + Number(step.dataset.meStep) + rows.length) % rows.length].id;
+      page.notice = ''; render(page, ctx, host); host.querySelector('[data-me-step="'+step.dataset.meStep+'"]')?.focus(); return;
+    }
+    if (event.target.closest('[data-me-reload],[data-me-retry]')) { page.loading = false; await loadSnapshot(page, ctx, host); return; }
+    if (event.target.closest('[data-me-toggle-discover]')) { page.showDiscover = true; render(page, ctx, host); host.querySelector('.me-discover-drawer')?.setAttribute('open', ''); host.querySelector('[data-me-product]')?.focus(); return; }
+    const topic = event.target.closest('[data-me-topic-url]');
+    if (topic) {
+      const url = safeUrl(topic.dataset.meTopicUrl);
+      const reportProduct = page.snapshot?.report?.product;
+      const product = page.snapshot?.products.find(row => row.slug === reportProduct || row.name === reportProduct) ||
+        page.snapshot?.products.find(row => row.slug === page.productId) ||
+        (page.snapshot?.products.length === 1 ? page.snapshot.products[0] : null);
+      if (!url || !product) { page.notice = '无法确认这条讨论对应的产品，请先选择产品。'; render(page, ctx, host); return; }
+      page.productId = product.slug; page.platform = topic.dataset.meTopicPlatform; page.query = url;
+      page.filter = 'pending'; page.showDiscover = true; page.loading = true; page.error = ''; page.notice = '';
+      render(page, ctx, host);
+      try {
+        const forceReadOnly = product.enabled !== true || page.readOnlySearch || page.snapshot?.report?.read_only === true;
+        const value = await ctx.apiJson(`${API}/discover`, { method: 'POST', body: { product: product.slug, platform: page.platform, query: url, ...(forceReadOnly ? { read_only: true } : {}) } });
+        snapshotOf(value, page); page.filter = 'pending'; page.showDiscover = true;
+        const normalized = candidate => safeUrl(candidate.url || candidate.parent_url);
+        const existing = page.snapshot.items.find(row => normalized(row) === url);
+        if (existing) page.selectedId = existing.id;
+        page.notice = page.snapshot.report?.read_only ? ''
+          : existing ? '已定位这条讨论对应的待审阅项目。'
+            : page.snapshot.report?.found ? `这轮新增 ${Number(page.snapshot.report.found)} 条候选，请先核对原文与产品的对应关系。`
+              : '没有创建重复项目，请查看候选依据与来源状态。';
+      } catch (error) { page.error = error.message || '查找失败，请重试。'; }
+      finally { page.loading = false; render(page, ctx, host); }
+      return;
+    }
+    const repo = event.target.closest('[data-me-repo]');
+    if (repo) { ctx.navigateTo('repositories', { repoId: repo.dataset.meRepo || undefined, repoPromo: true }); return; }
+    if (event.target.closest('[data-me-copy]')) {
+      const item = selectedItem(page), handoff = item && page.handoffs[item.id];
+      try {
+        const value = handoff?.text || currentDraft(page, item)?.reply || '';
+        show("样例文字",value);
+        page.notice = '当前只预览样例文字。'; render(page, ctx, host);
+      } catch { page.notice = '复制失败，请手动选择回复正文。'; render(page, ctx, host); }
+    }
+    if (event.target.closest('[data-me-restore-draft]')) {
+      const item = selectedItem(page), stale = item && (page.staleDrafts[item.id] || (page.drafts[item.id]?.version !== item.version ? page.drafts[item.id] : null));
+      if (item && stale) {
+        page.drafts[item.id] = { ...stale, version: item.version, account_id: '', image_id: '', receipt_url: '' };
+        delete page.staleDrafts[item.id]; storageWrite(page.drafts); storageWriteStale(page.staleDrafts);
+        page.notice = '旧回复已复制到新版本，请重新核对账号、配图与原文。'; render(page, ctx, host);
+      }
+    }
+  });
+}
+
+function renderEngagementTab(container, ctx) {
+  const page = ensureState(ctx);
+  let host = container.querySelector('.me-engagement-host');
+  if (!host) {
+    container.innerHTML = '<div class="me-engagement-host"></div>';
+    host = container.querySelector('.me-engagement-host');
+  }
+  const reentered = page.lastHost && page.lastHost !== host;
+  page.lastHost = host;
+  render(page, ctx, host);
+  if ((!page.loaded || reentered) && !page.loading) void loadSnapshot(page, ctx, host);
+}
+;
+// Entirely in-memory. This page is a usability fixture, not a public client.
+const demoProject="example/field-notes";
+const draftSample=[
+  {id:"sample-yt",platform:"youtube",kind:"comment",intent:"seeking",author:"小岸 · 样例",headline:"多人整理读书笔记，如何保留出处？",
+    title:"读书小组如何分工",text:"读书小组每周都会合并各自的摘录。有没有办法在整理后，仍然能看出来每段摘录的版本和页码？",
+    evidence:"每段摘录的版本和页码？",reason:"对方在询问具体做法。先给一条今天就能尝试的办法。",
+    reply:"可以给每条摘录留三个字段，分别记录版本、页码和摘录人。合并时保留这三列，日后换了版本也能回到原书核对。"},
+  {id:"sample-x",platform:"x",kind:"post",intent:"need",author:"青川 · 样例",headline:"整理资料时，怎么少做一次重复检查？",
+    title:"每周的资料整理",text:"我们在不同设备做笔记。回到电脑上，总要把同一批摘录再检查一遍，挺费时间。",
+    evidence:"总要把同一批摘录再检查一遍",reason:"作者描述了反复核对的困扰。可分享简单的操作顺序，配图按需选择。",
+    reply:"试试在第一次摘录时就写下书名和页码，只把缺出处的条目标成待核对。回到电脑上先筛出这些条目，其他的可以直接归档。"},
+  {id:"sample-yt2",platform:"youtube",kind:"video",intent:"discussion",author:"公共书房 · 样例",headline:"怎样让下一次讨论接得上？",
+    title:"一次只讨论一本书",text:"大家会怎么保存每次读书会没有讨论完的问题？",evidence:"没有讨论完的问题",reason:"主持人邀请分享经验，可以直接交流做法。",
+    reply:"我们会在记录末尾留一个「下次从这里开始」的小节。每次只放一个还没解决的问题，旁边附上讨论到的页码。"}
+].map((row,index)=>({...row,product:demoProject,version:1,account_id:"",image_id:"",status:"pending",
+  url:"https://demo.invalid/source/"+index,published_at:"离线样例"}));
+let rows=structuredClone(draftSample),paused=true,matched="",pick="all",researchOnly=true;
+const receiptFor=row=>"https://demo.invalid/receipt/"+row.id;
+const matrix=[{platform_id:"x",account_id:"sampleX",display_name:"演练账号 X",handle:"@sampleX"},
+  {platform_id:"youtube",account_id:"sampleYT",display_name:"演练频道",handle:"@sampleYT"}];
+function snapshot(){
+  const visible=paused?[]:rows;
+  const count=(...ss)=>visible.filter(r=>ss.includes(r.status)).length;
+  const topics=draftSample.filter(a=>(pick==="all"||pick===a.platform)&&(!matched||matched===a.url||[a.headline,a.text,a.title].join(" ").includes(matched)));
+  return structuredClone({ok:true,summary:{pending:count("pending"),deferred:count("deferred"),closed:count("dismissed","verified"),handoff:count("handoff","unverified")},
+    products:[{slug:demoProject,name:"阅读笔记 · 样例",brand:"阅读笔记",enabled:!paused,topics:["读书小组","核对出处"],accounts:paused?[]:matrix,
+      images:paused?[]:[{id:"sample-map",url:diagram,title:"摘录整理步骤 · 示意图"}]}],items:visible,
+    report:{product:demoProject,query:matched,at:"离线演练",read_only:paused||researchOnly,matched:topics.length,found:paused||researchOnly?0:topics.length,sources:["x","youtube"].filter(id=>pick==="all"||id===pick)
+      .map(platform=>({platform,status:"ok",detail:"只查询本页样例，未连接平台。"})),topics:paused||researchOnly?topics.map(({platform,title,headline,author,url,text,evidence})=>({platform,title:headline,author,url,text,reason:evidence})):[]}});
+}
+async function sampleApi(route,{body={}}={}){
+  if(route==="/api/engagement")return snapshot();
+  if(route.endsWith("/discover")){
+    pick=body.platform;matched=body.query.trim();researchOnly=paused||body.read_only===true;return snapshot();
+  }
+  const row=rows.find(i=>i.id===route.split("/").at(-2));
+  if(paused||!row||body.version!==row.version)throw Error("请回到当前样例重新核对。");
+  const {action,account_id,reply,image_id,receipt_url}=body;
+  if(row.status==="pending")Object.assign(row,{reply,account_id,image_id});
+  if(action==="defer")row.status="deferred";
+  if(action==="restore")row.status="pending";
+  if(action==="dismiss")row.status="dismissed";
+  if(action==="handoff"){
+    const sender=matrix.find(a=>a.platform_id===row.platform&&a.account_id===account_id);
+    if(!sender||!body.confirm||!reply?.trim())throw Error("请先确认样例账号和回复。");
+    row.status="handoff";
+    row.handoff={account_id,version:row.version+1,url:"https://demo.invalid/compose/"+row.id,text:reply,
+      handle:sender.handle,image_url:image_id?diagram:null,manual:true,submitted:false};
+    row.receipt_note="打开上方演练入口可以取得模拟回执。";
+  }
+  if(action==="verify"){
+    const hit=issued.has(row.id)&&receipt_url===receiptFor(row);
+    row.status=hit&&!row.image_id?"verified":"unverified";delete row.handoff;
+    row.receipt_url=receipt_url;
+    row.receipt_note=!hit?"请使用本页生成的样例回执。":row.image_id?"样例文字已对上，缺少图片证据，仍待核验。请勿重复发送。":"仅在本页核对通过，没有真实发送。";
+  }
+  row.version++;
+  return {...snapshot(),handoff:action==="handoff"?row.handoff:undefined};
+}
+
+const issued=new Set();
+const main=document.querySelector("main"),pop=document.querySelector("dialog"),ctx={state:{},apiJson:sampleApi,escapeHtml:v=>escape(v??""),
+  formatTime:t=>t,navigateTo:()=>show("隔离演练","真实素材库没有连接到这个离线页面。")};
+function show(title,text,row){
+  pop.querySelector("h2").textContent=title;
+  pop.querySelector("p").textContent=text;
+  const issue=pop.querySelector("[data-issue]");issue.hidden=!row;
+  issue.onclick=row?()=>{
+    issued.add(row.id);pop.close();
+    const input=main.querySelector("[data-me-receipt]");
+    if(input){input.value=receiptFor(row);input.dispatchEvent(new Event("input",{bubbles:true}));input.focus({preventScroll:true});input.scrollIntoView({block:"center"});}
+  }:null;
+  pop.showModal();
+}
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a");if(!a)return;e.preventDefault();e.stopPropagation();
+  const row=rows.find(r=>r.handoff?.url===a.href);
+  if(row){
+    show((row.platform==="x"?"X 推文回复":"YouTube 文字回复")+" · 模拟核对",
+      "将以 "+row.handoff.handle+" 回应"+row.author+"的讨论。"+(row.image_id?"\n已选择一张示意图，真实 X 界面需要手动附图。本次样例回执只含文字。":"")+
+      "\n\n"+row.reply+"\n\n这里只生成一条本地样例回执，全程不会发送。",row);return;
+  }
+  if(a.href===diagram){show("摘录整理步骤","记下书名 → 标记页码 → 确认出处。仅供演练。");return;}
+  const topic=rows.find(r=>r.url===a.href);
+  show(topic?.headline||"本地演练",topic?.text||"所有链接均仅供离线演练，未连接外部平台。");
+},true);
+pop.querySelector("[data-close]").onclick=()=>pop.close();
+function renderDemo(){
+  ctx.state={};main.innerHTML="";
+  document.querySelector("[data-pause]").textContent=paused?"开始审批演练":"返回只读示例";
+  renderEngagementTab(main,ctx);
+}
+document.querySelector("[data-reset]").onclick=()=>{rows=structuredClone(draftSample);issued.clear();matched="";pick="all";paused=true;researchOnly=true;memory.clear();renderDemo();};
+document.querySelector("[data-pause]").onclick=()=>{paused=!paused;researchOnly=paused;matched="";pick="all";renderDemo();};
+renderDemo();
+
+document.addEventListener("auxclick",e=>{if(e.target.closest("a"))e.preventDefault()},true);
+</script></body></html>

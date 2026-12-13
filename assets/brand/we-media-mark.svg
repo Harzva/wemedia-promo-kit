@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Geometry from the desktop app's Resources/BuildIcon.swift. -->
+  <rect x="7.5" y="7.5" width="85" height="85" rx="19" fill="#1a292e"/>
+  <rect x="21" y="26" width="58" height="48" rx="6.5" fill="#d9f2eb"/>
+  <rect x="25" y="30" width="12" height="40" rx="2.5" fill="#5cc9a8"/>
+  <rect x="43" y="35.7" width="30" height="7.3" rx="2.3" fill="#264f4d"/>
+  <rect x="43" y="49.6" width="23" height="6.4" rx="2.2" fill="#428f80"/>
+  <rect x="43" y="61.9" width="30" height="6.1" rx="2.1" fill="#7ab09c"/>
+</svg>

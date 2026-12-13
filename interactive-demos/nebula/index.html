@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>WeMediaBot · App 星云</title>
+  <link rel="stylesheet" href="./preview.css">
+</head>
+<body>
+  <main class="preview-frame" aria-label="WeMediaBot 空对话任务入口">
+    <header class="topbar">
+      <div class="top-actions pillbar" aria-label="任务操作">
+        <button class="icon-action" id="show-all" type="button" aria-label="查看全部推荐任务" title="查看全部推荐任务">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14"/><circle cx="3" cy="6" r=".7"/><circle cx="3" cy="12" r=".7"/><circle cx="3" cy="18" r=".7"/></svg>
+        </button>
+        <button class="icon-action" id="reset" type="button" aria-label="重新播放点亮" title="重新播放点亮">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.8 9A8 8 0 0 1 18.5 6L20 7M4 17v-5h5m10.2 3A8 8 0 0 1 5.5 18L4 17"/></svg>
+        </button>
+      </div>
+      <div class="brand pillbar-title" aria-label="WeMediaBot">媒体管家</div>
+      <div class="top-actions pillbar" aria-label="显示选项">
+        <button class="icon-action" id="motion" type="button" aria-label="减少星云动画" title="减少星云动画" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-35 12 12)"/><circle cx="19.2" cy="5.8" r="1.1" class="orbit-dot"/></svg>
+        </button>
+        <button class="icon-action" id="clear" type="button" aria-label="清空草稿" title="清空草稿">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-.8 13H6.8L6 7m4 4v6m4-6v6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="spot" aria-label="可点亮的功能入口"></div>
+
+    <section class="composer" aria-label="任务草稿">
+      <label class="visually-hidden" for="draft">任务草稿</label>
+      <textarea id="draft" rows="1" maxlength="4000" placeholder="打字，或交代一项任务" spellcheck="false"></textarea>
+      <div class="composer-acts">
+        <button id="focus-input" class="composer-tool" type="button" aria-label="聚焦任务草稿" title="聚焦任务草稿">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button id="copy" class="composer-copy" type="button" aria-label="复制草稿" title="复制草稿">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg>
+        </button>
+      </div>
+      <span id="draft-status" aria-live="polite" class="visually-hidden">点击图标只填入草稿，不会自动发送</span>
+    </section>
+  </main>
+
+  <script src="./nebula-renderer.js"></script>
+  <script src="./app-nebula.js"></script>
+  <script src="./ideas.js"></script>
+  <script src="./examples.js"></script>
+</body>
+</html>

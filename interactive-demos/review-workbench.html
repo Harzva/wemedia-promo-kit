@@ -1,0 +1,2124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; style-src 'sha256-TTQ/gdKuxqaRy5r43objIAq7WopYqace93MPOnyMK7I='; script-src 'sha256-mtmkF9YgC1rFc02HC/4xKZ7SNcBAxGhhLLOcKxLnfb8='">
+  <meta name="color-scheme" content="light">
+  <title>We Media · 离线审批体验</title>
+  <style>:root,
+:root[data-palette="codex"] {
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --page: #ffffff;
+  --paper: #ffffff;
+  --ink: #4e5052;
+  --heading: #202123;
+  --secondary: #505254;
+  --muted: #646669;
+  --quiet: #646669;
+  --soft: #eeefef;
+  --soft-hover: #f3f3f3;
+  --field: #f9f9f9;
+  --selected: #eeefef;
+  --accent: #505254;
+  --accent-ink: #4e5052;
+  --decision-surface: #f9f9f9;
+  --score-track: #f9f9f9;
+  --score-selected: #eeefef;
+  --progress-track: #f3f3f3;
+  --progress-fill: #87898b;
+  --primary-action-bg: #191c1d;
+  --primary-action-hover: #343839;
+  --danger: #a33131;
+  --success: #2d6b50;
+  --focus: #4e5052;
+  --radius: 20px;
+}
+
+:root[data-palette="mist"] {
+  --page: #ffffff;
+  --paper: #ffffff;
+  --ink: #485057;
+  --heading: #252d33;
+  --secondary: #505b62;
+  --muted: #646c71;
+  --quiet: #646c71;
+  --soft: #eceff1;
+  --soft-hover: #f3f5f6;
+  --field: #f7f8f9;
+  --selected: #eceff1;
+  --accent: #657786;
+  --accent-ink: #435867;
+  --decision-surface: #f7f8f9;
+  --score-track: #f7f8f9;
+  --score-selected: #eceff1;
+  --progress-track: #f0f2f4;
+  --progress-fill: #7c8994;
+  --primary-action-bg: #35444f;
+  --primary-action-hover: #4c5a65;
+  --focus: #536b7c;
+}
+
+:root[data-palette="linen"] {
+  --page: #ffffff;
+  --paper: #fffdfb;
+  --ink: #514d48;
+  --heading: #2b2723;
+  --secondary: #57514b;
+  --muted: #6e6963;
+  --quiet: #6e6963;
+  --soft: #f0ece7;
+  --soft-hover: #f6f3ef;
+  --field: #faf8f5;
+  --selected: #f0ece7;
+  --accent: #877667;
+  --accent-ink: #5e5146;
+  --decision-surface: #faf8f5;
+  --score-track: #faf8f5;
+  --score-selected: #f0ece7;
+  --progress-track: #f3f0ec;
+  --progress-fill: #8e8276;
+  --primary-action-bg: #413a34;
+  --primary-action-hover: #5a5149;
+  --focus: #655548;
+}
+
+:root[data-palette="sage"] {
+  --page: #ffffff;
+  --paper: #ffffff;
+  --ink: #4c514c;
+  --heading: #252a25;
+  --secondary: #505650;
+  --muted: #666d66;
+  --quiet: #666d66;
+  --soft: #ebefeb;
+  --soft-hover: #f2f4f1;
+  --field: #f7f8f6;
+  --selected: #ebefeb;
+  --accent: #738171;
+  --accent-ink: #4f5d4d;
+  --decision-surface: #f7f8f6;
+  --score-track: #f7f8f6;
+  --score-selected: #ebefeb;
+  --progress-track: #eff2ef;
+  --progress-fill: #7c8979;
+  --primary-action-bg: #39453a;
+  --primary-action-hover: #4d594f;
+  --focus: #556453;
+}
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; min-height: 100%; background: var(--page); }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+button, textarea { font: inherit; }
+
+button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled { cursor: not-allowed; opacity: .45; }
+
+button:focus-visible, a:focus-visible, textarea:focus-visible, dialog:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  opacity: 0;
+  pointer-events: none;
+  padding: 9px 14px;
+  border-radius: 10px;
+  color: #fff;
+  background: var(--primary-action-bg);
+}
+
+.skip-link:focus { transform: none; opacity: 1; pointer-events: auto; }
+
+.app-shell {
+  width: min(100% - 32px, 920px);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+}
+
+.topbar-leading { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+.back-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 50px;
+  min-height: 44px;
+  padding: 6px 7px;
+  border-radius: 11px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.back-trigger > span:first-child { font-size: 19px; line-height: 1; }
+.back-trigger:hover { background: var(--soft-hover); color: var(--ink); }
+
+.device-select { position: relative; flex: none; }
+
+.device-menu-trigger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.device-menu-trigger:hover { background: var(--soft-hover); color: var(--ink); }
+
+.menu-icon { display: grid; gap: 4px; width: 17px; }
+.menu-icon span { display: block; width: 17px; height: 1.5px; border-radius: 2px; background: currentColor; }
+.menu-icon span:nth-child(2) { width: 12px; }
+
+.device-panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(304px, calc(100vw - 28px));
+  padding: 17px 14px 12px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 12px 36px rgba(23, 25, 26, .12);
+}
+
+.device-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 8px 8px; }
+.device-panel h2 { font-size: 17px; }
+.device-list { display: grid; gap: 2px; }
+
+.device-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 20px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.device-option:hover:not(:disabled) { background: var(--soft); }
+.device-option[aria-pressed="true"] { background: var(--selected); }
+.device-option:disabled[aria-pressed="true"] { opacity: 1; }
+.device-option[aria-pressed="true"] .device-name { font-weight: 580; }
+.device-option[aria-pressed="true"] .device-check { color: var(--ink); font-weight: 700; }
+.device-name { overflow: hidden; color: var(--ink); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.device-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.device-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: #777c7a; }
+.device-state[data-status="online"] .device-dot { background: #4d896c; }
+.device-state[data-status="offline"] .device-dot { background: #777c7a; }
+.device-state[data-status="unknown"] .device-dot { background: #77716a; }
+.device-check { color: var(--ink); font-size: 16px; text-align: center; }
+.device-option:disabled:not([aria-pressed="true"]) { opacity: .64; }
+.device-status { margin: 8px 8px 0; color: var(--muted); font-size: 13px; }
+.device-status[data-tone="error"] { color: var(--danger); }
+.device-empty { margin: 8px; color: var(--muted); font-size: 14px; }
+.device-refresh { min-height: 40px; padding: 8px; color: var(--muted); font-size: 13px; }
+.device-refresh:hover { background: var(--soft); color: var(--ink); }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand img { display: block; width: 36px; height: 36px; flex: none; }
+.brand-copy { display: grid; line-height: 1.25; }
+.brand-copy strong { font-size: 16px; font-weight: 650; letter-spacing: -.02em; }
+.brand-copy > span { margin-top: 3px; color: var(--muted); font-size: 13px; }
+
+.quiet-action {
+  min-height: 44px;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.quiet-action:hover, .secondary-action:hover { background: var(--soft-hover); color: var(--ink); }
+
+main { flex: 1; outline: none; }
+
+.live-status {
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 14px;
+}
+
+.live-status[data-tone="error"] { color: #842c2c; background: #f7e9e7; }
+.live-status[data-tone="success"] { color: #2b6248; background: #e9f2ec; }
+
+.page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(34px, 8vh, 76px);
+  max-width: 780px;
+}
+
+.eyebrow {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 520;
+  letter-spacing: .015em;
+}
+
+h1, h2, h3, p { overflow-wrap: anywhere; }
+h1, h2, h3 { color: var(--heading); }
+h1 { margin: 0; font-size: clamp(27px, 5vw, 34px); font-weight: 650; line-height: 1.2; letter-spacing: -.035em; }
+h2 { margin: 0; font-size: 21px; line-height: 1.35; font-weight: 620; letter-spacing: -.025em; }
+h3 { margin: 0; font-size: 17px; line-height: 1.4; font-weight: 620; }
+
+.queue-count { margin: 0 0 3px; color: var(--muted); font-size: 15px; white-space: nowrap; }
+.publish-note { margin: 12px 0 25px; color: var(--muted); font-size: 14px; }
+
+.card-deck {
+  position: relative;
+  isolation: isolate;
+  margin: 0 3px 22px;
+}
+
+.card-deck::before, .card-deck::after {
+  position: absolute;
+  z-index: -1;
+  right: 11px;
+  left: 11px;
+  height: 15px;
+  border-radius: 0 0 16px 16px;
+  content: "";
+}
+
+.card-deck::before { bottom: -8px; background: var(--soft); }
+.card-deck::after { right: 19px; bottom: -15px; left: 19px; background: var(--soft-hover); }
+
+.queue-card {
+  position: relative;
+  padding: clamp(20px, 4.5vw, 30px);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: 0 12px 35px rgba(23, 25, 26, .055);
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 0;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.card-meta .priority { color: var(--muted); font-weight: 600; }
+.meta-part + .meta-part::before { content: "·\00a0"; color: var(--quiet); }
+.queue-card h2 { max-width: 28em; font-size: clamp(20px, 3.5vw, 24px); }
+.queue-excerpt { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.72; }
+.queue-context { display: grid; gap: 5px; margin-top: 11px; }
+.queue-project { margin: 0; color: var(--accent-ink); font-size: 14px; font-weight: 590; }
+.queue-objective { margin: 0; color: var(--ink); font-size: 14px; line-height: 1.6; }
+.queue-rationale { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.queue-context-label { color: var(--accent-ink); font-weight: 570; }
+.queue-recommendation { margin: 0; color: var(--accent-ink); font-size: 13px; font-weight: 590; line-height: 1.55; }
+.queue-position { margin: 14px 0 0; color: var(--quiet); font-size: 13px; }
+
+.card-actions, .dialog-actions, .decision-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
+.card-actions { margin-top: 24px; }
+.primary-action, .secondary-action {
+  min-height: 46px;
+  padding: 11px 18px;
+  font-size: 15px;
+  font-weight: 570;
+}
+
+.primary-action { color: #fff; background: var(--primary-action-bg); }
+.primary-action:hover:not(:disabled) { background: var(--primary-action-hover); }
+.secondary-action { color: var(--ink); }
+.secondary-action[data-danger="true"] { color: var(--danger); }
+.secondary-action[data-danger="true"]:disabled { color: var(--muted); }
+.secondary-action[data-danger="true"]:hover:not(:disabled) { color: #842727; background: #f6eae8; }
+
+.empty-state, .loading-state, .error-state {
+  margin-top: 24px;
+  padding: clamp(24px, 6vw, 40px);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+
+.empty-state h2, .loading-state h2, .error-state h2 { font-size: 20px; }
+.empty-state p, .loading-state p, .error-state p { margin: 8px 0 0; color: var(--muted); }
+.state-action { margin: 18px 0 0 -8px; }
+
+.deferred-note { margin: 20px 0 0; color: var(--muted); font-size: 14px; }
+
+.detail-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 16px 0 12px;
+  max-width: 780px;
+}
+
+.detail-nav button:first-child { margin-left: -10px; }
+.detail-header { margin-bottom: 14px; }
+.detail-context { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.detail-header .card-meta { flex: 1; min-width: 0; margin: 0; gap: 5px 0; }
+.detail-context .priority { margin-left: 0; }
+.detail-progress { display: grid; grid-template-columns: auto minmax(58px, 1fr); flex: 0 0 132px; align-items: center; gap: 9px; }
+.detail-position { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detail-progress-bar { display: block; width: 100%; height: 4px; appearance: none; border: 0; border-radius: 4px; background: transparent; color: var(--progress-fill); }
+.detail-progress-bar::-webkit-progress-bar { border-radius: 4px; background: var(--progress-track); }
+.detail-progress-bar::-webkit-progress-value { border-radius: 4px; background: var(--progress-fill); }
+.detail-progress-bar::-moz-progress-bar { border-radius: 4px; background: var(--progress-fill); }
+.detail-header h1 { margin-top: 16px; font-size: clamp(25px, 5vw, 34px); }
+#detail-title:focus, #detail-title:focus-visible { outline: none; }
+.decision-context {
+  margin: 0 0 17px;
+  padding: 12px 17px 13px;
+  border-radius: 13px;
+  color: var(--ink);
+  background: var(--decision-surface);
+}
+.decision-context-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; }
+.context-project { margin: 0; color: var(--secondary); font-size: 13px; font-weight: 600; }
+.context-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; margin-top: 9px; }
+.context-fact { min-width: 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.context-label { margin-right: 6px; color: var(--muted); font-size: 12px; font-weight: 620; white-space: nowrap; }
+.context-decision { margin: 7px 0 0; color: var(--heading); font-size: 18px; font-weight: 650; line-height: 1.4; }
+.context-recommendation { margin: 6px 0 0; color: var(--accent-ink); font-size: 14px; font-weight: 590; line-height: 1.45; }
+.context-outcome { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.context-evidence { margin-left: auto; color: var(--muted); font-size: 12px; }
+.context-evidence > summary { display: flex; align-items: center; gap: 7px; width: fit-content; color: var(--muted); cursor: pointer; list-style: none; }
+.context-evidence > summary::-webkit-details-marker { display: none; }
+.context-evidence > summary::after { width: 6px; height: 6px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; content: ""; transform: rotate(45deg) translateY(-2px); }
+.context-evidence[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.context-evidence summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.context-evidence > p { max-width: min(48ch, 80vw); margin: 7px 0 0; color: var(--muted); line-height: 1.5; }
+.content-section { margin-top: 28px; }
+.content-section h2 { margin-bottom: 12px; font-size: 18px; }
+.article-content { margin-top: 18px; }
+.article-heading { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--muted); font-size: 14px !important; font-weight: 590; }
+.article-mark { position: relative; width: 10px; height: 13px; flex: none; border: 1px solid var(--muted); border-radius: 2px; }
+.article-mark::after { position: absolute; top: 3px; right: 2px; left: 2px; height: 1px; background: var(--muted); box-shadow: 0 3px 0 var(--muted); content: ""; }
+.article-body {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.78;
+  overflow-wrap: anywhere;
+}
+.article-paragraph { margin: 0 0 12px; white-space: normal; }
+.article-paragraph:last-child { margin-bottom: 0; }
+
+.media-list { display: grid; gap: 16px; }
+.media-item { min-width: 0; margin: 0; }
+.media-item img, .media-item video {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  border-radius: 14px;
+  background: var(--soft);
+  object-fit: contain;
+}
+.media-item figcaption, .media-unavailable { margin: 7px 0 0; color: var(--muted); font-size: 14px; }
+.media-empty { margin: 0; color: var(--muted); font-size: 15px; }
+
+.channel-list { display: grid; gap: 18px; }
+.channel-item { padding: 0; }
+.channel-meta { margin: 0 0 7px; color: var(--muted); font-size: 13px; }
+.channel-copy { margin: 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.review-form {
+  margin-top: 24px;
+  padding: 14px 0 max(12px, env(safe-area-inset-bottom));
+}
+
+.review-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 16px; margin-bottom: 9px; }
+.review-heading-title { display: flex; align-items: baseline; gap: 8px; }
+.review-heading h2 { font-size: 20px; }
+.required-note { color: var(--muted); font-size: 12px; }
+.score-guide { min-height: 20px; margin: 0; color: var(--muted); font-size: 13px; text-align: right; }
+.review-field { margin-top: 22px; }
+.rating-field { margin-top: 0; }
+.review-field > label, .field-label {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 570;
+}
+
+.score-row, .page-row, .tag-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.score-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--score-track);
+}
+
+.page-row { column-gap: 6px; }
+
+.score-button, .page-button, .tag-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 15px;
+  text-align: center;
+}
+
+.score-button { position: relative; width: auto; min-width: 0; min-height: 50px; padding: 8px 0; border-radius: 9px; color: var(--ink); font-weight: 620; font-variant-numeric: tabular-nums; }
+.score-button:hover { background: var(--soft-hover); }
+.score-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; z-index: 1; }
+.score-button[aria-pressed="true"] { color: var(--heading); background: var(--score-selected); font-weight: 720; }
+.score-button[aria-pressed="true"]::after { position: absolute; right: calc(50% - 8px); bottom: 5px; left: calc(50% - 8px); height: 2px; border-radius: 2px; background: var(--accent); content: ""; }
+
+.tag-list { gap: 4px 6px; }
+.tag-button { min-height: 40px; padding: 7px 10px; border-radius: 8px; font-size: 14px; }
+.tag-button:hover, .page-button:hover { background: var(--soft-hover); }
+.page-button[aria-pressed="true"], .tag-button[aria-pressed="true"] { color: var(--accent-ink); background: transparent; font-weight: 650; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+
+.optional-feedback { margin-top: 15px; }
+.optional-feedback > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 11px;
+  color: var(--ink);
+  background: var(--field);
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.optional-feedback > summary::-webkit-details-marker { display: none; }
+.optional-feedback > summary::after { width: 7px; height: 7px; flex: none; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); content: ""; transform: rotate(45deg) translateY(-2px); transition: transform .15s ease; }
+.optional-feedback[open] > summary { background: var(--soft); }
+.optional-feedback[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.optional-feedback > summary:hover { background: var(--soft); }
+.optional-feedback > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.optional-feedback-title { flex: none; font-size: 14px; font-weight: 590; }
+.optional-feedback-selection { min-width: 0; overflow: hidden; color: var(--muted); font-size: 13px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.optional-feedback-content { padding: 3px 12px 2px; }
+.optional-feedback-content .review-field:first-child { margin-top: 14px; }
+.note-input {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  resize: vertical;
+  color: var(--ink);
+  background: var(--field);
+  line-height: 1.6;
+}
+
+.note-input::placeholder { color: var(--muted); }
+.note-input:focus-visible { outline-offset: 2px; }
+
+.media-warning {
+  margin: 14px 0 0;
+  padding: 12px 0;
+  color: #7a3b2e;
+  font-size: 15px;
+}
+.media-warning[data-tone="info"] { color: var(--muted); }
+
+.decision-actions { margin-top: 24px; }
+.decision-actions .primary-action { min-width: 136px; }
+.decision-status { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.decision-status[data-tone="error"] { color: var(--danger); }
+.decision-status[data-tone="success"] { color: var(--success); }
+.decision-feedback { margin-top: 12px; }
+.decision-feedback .decision-status { margin: 0; }
+.review-recovery {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 12px;
+}
+.review-recovery .decision-status { flex: 1 1 220px; margin: 0; }
+.review-recovery .state-action { flex: none; margin: 0; }
+
+dialog {
+  width: min(100% - 32px, 440px);
+  max-height: min(85svh, 640px);
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, .2);
+}
+
+dialog::backdrop { background: rgba(16, 19, 20, .38); }
+.dialog-body { padding: clamp(23px, 5vw, 32px); }
+.dialog-body h2 { margin-top: 2px; }
+.dialog-copy { margin: 10px 0 0; color: var(--muted); }
+.dialog-boundary { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+.dialog-actions { justify-content: flex-end; margin-top: 24px; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 430px) {
+  .app-shell { width: min(100% - 28px, 920px); }
+  .page-heading { margin-top: 38px; }
+  .publish-note { margin-bottom: 21px; }
+  .queue-card { padding: 20px 18px; }
+  .card-actions { gap: 4px; }
+  .card-actions button { padding-inline: 14px; }
+  .review-form { margin-top: 18px; }
+  .detail-context { gap: 9px; }
+  .detail-progress { grid-template-columns: auto minmax(28px, 1fr); flex-basis: 92px; gap: 6px; }
+  .detail-position { font-size: 11px; }
+  .detail-header h1 { margin-top: 13px; }
+  .decision-context { margin-bottom: 15px; padding: 12px 14px; }
+  .context-overview { grid-template-columns: 1fr; gap: 6px; margin-top: 7px; }
+  .context-fact .context-label { margin-right: 6px; }
+  .review-heading { gap: 3px 10px; }
+  .score-guide { font-size: 12px; }
+  .score-button { min-height: 48px; }
+  .optional-feedback { margin-top: 12px; }
+  .decision-actions { margin-top: 20px; }
+}
+
+@media (max-width: 640px) {
+  .context-overview { grid-template-columns: 1fr; gap: 6px; margin-top: 7px; }
+}
+
+@media (max-width: 350px) {
+  .app-shell { width: calc(100% - 24px); }
+  .topbar-leading { gap: 7px; }
+  .brand { gap: 8px; }
+  .brand img { width: 32px; height: 32px; }
+  .quiet-action { padding-inline: 6px; font-size: 13px; }
+  .queue-count { font-size: 14px; }
+  .card-actions { align-items: stretch; }
+  .card-actions .primary-action { flex: 1; }
+  .secondary-action { padding-inline: 10px; }
+  .dialog-actions { justify-content: stretch; }
+  .dialog-actions button { flex: 1; }
+  .device-panel { left: -2px; }
+  .back-trigger { min-width: 40px; padding-inline: 5px; }
+  .back-label { display: none; }
+  .detail-progress { flex-basis: 82px; gap: 5px; }
+  .detail-context { gap: 6px; }
+  .detail-header .card-meta { gap: 3px 6px; font-size: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-shell { width: min(100% - 36px, 860px); }
+  .page-heading { margin-top: 24px; }
+  .publish-note { margin-bottom: 17px; }
+  .queue-card { padding-block: 18px; }
+}
+
+@media (min-width: 900px) {
+  .app-shell { padding-top: max(24px, env(safe-area-inset-top)); }
+  .page-heading { margin-top: 66px; }
+  .page-heading, #queue-content, #detail-content { max-width: 780px; margin-inline: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+  
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-leading">
+        <button id="back-to-queue-button" class="back-trigger" type="button" data-action="back-to-queue" aria-label="返回待审批" hidden><span aria-hidden="true">←</span><span class="back-label">待审</span></button>
+        <div class="device-select">
+          <button id="device-menu-button" class="device-menu-trigger" type="button" aria-label="选择工作设备" aria-expanded="false" aria-controls="device-panel">
+            <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+          </button>
+          <section id="device-panel" class="device-panel" aria-labelledby="device-panel-title" hidden>
+            <div class="device-panel-heading">
+              <h2 id="device-panel-title">选择工作设备</h2>
+              <button class="device-refresh" type="button" data-action="refresh-devices">刷新</button>
+            </div>
+            <div id="device-list" class="device-list" aria-live="polite"></div>
+            <p id="device-status" class="device-status" role="status" aria-live="polite" hidden></p>
+          </section>
+        </div>
+        <div class="brand">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDggMTA4IiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IldlIE1lZGlhIj4KICA8cGF0aCBmaWxsPSIjRkJGQUY4IiBkPSJNMCAwaDEwOHYxMDhIMHoiLz4KICA8cGF0aCBmaWxsPSIjMjQyNDIyIiBkPSJNMjggMzIgMzcuNSA2OGMxLjcgNiA3LjcgNiAxMC4yIDBMNTQgNTNsNi40IDE1YzIuNSA2IDguNSA2IDEwLjIgMEw4MCAzMkg2OS41TDY0LjEgNTQgNTkgNDJjLTEuOS00LjItOC4xLTQuMi0xMCAwbC01LjEgMTJMMzguNSAzMnoiLz4KPC9zdmc+Cg==" width="38" height="38" alt="">
+          <span class="brand-copy">
+            <strong>We Media</strong>
+            <span>离线示例</span>
+          </span>
+        </div>
+      </div>
+      <button class="quiet-action" type="button" data-action="refresh-queue" aria-label="重新读取待审批内容">重新读取</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <p id="live-status" class="live-status" role="status" aria-live="polite" hidden></p>
+
+      <section id="queue-screen" aria-labelledby="queue-title">
+        <div class="page-heading">
+          <div>
+            <h1 id="queue-title" tabindex="-1">待我审批</h1>
+          </div>
+          <p id="queue-count" class="queue-count" aria-live="polite">正在读取</p>
+        </div>
+        <p class="publish-note">只审核样稿，刷新页面即可重来。</p>
+        <div id="queue-content" aria-live="polite" aria-busy="true"></div>
+      </section>
+
+      <section id="detail-screen" aria-labelledby="detail-title" hidden>
+        <div id="detail-content" aria-live="polite" aria-busy="false"></div>
+      </section>
+    </main>
+
+  </div>
+
+  <dialog id="decision-dialog" aria-labelledby="decision-title" aria-describedby="decision-copy">
+    <div class="dialog-body">
+      <p class="eyebrow">请确认</p>
+      <h2 id="decision-title">提交审核结果</h2>
+      <p id="decision-copy" class="dialog-copy"></p>
+      <p class="dialog-boundary">提交后会等待回执确认，再打开下一项。</p>
+      <div class="dialog-actions">
+        <button class="secondary-action" type="button" data-action="cancel-decision">再检查一下</button>
+        <button id="confirm-decision" class="primary-action" type="button" data-action="confirm-decision">确认提交</button>
+      </div>
+    </div>
+  </dialog>
+<script>(function offlineSession(tags) {
+  'use strict';
+  const stamp = () => new Date().toISOString();
+  const devices = [
+    {id:'mac', name:'Mac Studio', kind:'desktop', status:'online'},
+    {id:'mini', name:'Mac mini', kind:'desktop', status:'online'},
+    {id:'phone', name:'荣耀手机', kind:'phone', status:'offline'},
+  ];
+  let selected = 'mac';
+  const deviceSnapshot = () => ({selected, devices:structuredClone(devices), updated_at:stamp()});
+  const briefs = [
+    {
+      project:'周末城市骑行专题',kind_label:'图文初稿',
+      objective:'帮新手挑一条周末半日骑行路线。',
+      reason_label:'推荐依据',rationale:'全程约 12 公里，沿途有两处补水点。',
+      decision:'这条路线适合推荐给新手吗？',
+      recommendation:'先补上具体起点和路线图，方便读者跟着骑。',
+      evidence:'末段写明了里程和补水点。首段只提到老码头，缺少具体的出发位置。路线数据来自示例文稿，未经实地核验。',
+      outcome:'只记录文稿评分，发布另行确认。'
+    },
+    {
+      project:'周末城市骑行专题',kind_label:'短视频脚本',
+      objective:'把同一条沿江路线剪成 30 秒竖屏短片。',
+      rationale:'车铃和江水声能带出沿途氛围，脚本里还没有交代路线位置。',
+      decision:'保留这个声音开场，还是先加一张路线图？',
+      reason_label:'推荐依据',recommendation:'保留声音开场，在第一个镜头标明地名。',
+      outcome:'只记录脚本评分，不启动制作或发布。'
+    },
+    {
+      project:'周末城市骑行专题',kind_label:'图文提纲',
+      objective:'帮助周末结伴出行的人在沿江和穿城两条路线之间做选择。',
+      rationale:'两条路线适合不同偏好，目前缺少里程、坡度和耗时对比。',
+      decision:'是否保留双路线选题，还是退回补充实测数据？',
+      reason_label:'需核对',recommendation:'补齐两条路线的实测数据。',
+      outcome:'只记录提纲评分，发布另行确认。'
+    },
+    {
+      project:'一周影像日记',kind_label:'图文初稿',
+      objective:'给想开始拍照记录生活的读者一个三张照片的练习。',
+      rationale:'题材从街角、傍晚到人物，随手就能拍。配图还没有确定。',
+      decision:'三张照片的思路是否值得做成一期图文？',
+      reason_label:'推荐依据',recommendation:'保留选题，配图另审。',
+      outcome:'只记录文稿评分，不会读取相册或发布。'
+    }
+  ];
+  const rows = [
+    ['We Media','微信公众号','沿江慢骑，去风里找回周末',
+      '七点的江面很安静，沿堤骑过老码头，风里带着青草的气味。\n\n第一站在梧桐路口，骑进树荫，能听见轮胎滚过落叶的沙沙声。\n\n这条路线约 12 公里，沿途有两处饮水点。把手机放进口袋，到了桥下再停下来拍一张。'],
+    ['We Media','微信视频号','骑过江风的 30 秒',
+      '开头留给自行车铃。\n\n通过桥下时让音乐慢下来，最后三秒停在江面，让水声自然收尾。'],
+    ['We Media','小红书','周末的两条轻骑路线',
+      '一条沿江，一条穿城。第一次带朋友上路，可以约在熟悉的咖啡馆出发。\n\n喜欢树荫就穿过老街，喜欢看水就沿着堤岸慢慢走。'],
+    ['We Media','小红书','用三张照片记录一周',
+      '第一张是每天路过的街角。第二张留给傍晚。第三张是一周里想记住的人。'],
+  ].map(([brand, platform, title, body], i) => ({
+    key: String(i + 1).repeat(64), kind: 'draft', brand, title, platform, body, context:{...briefs[i],platform},
+    priority: 'normal', excerpt: body.split('\n')[0], revision: 1, media: [],
+    media_count: 0, channels: [], tags, can_approve: true
+  }));
+  const receipts = new Map();
+  function pending(key) {
+    const row = rows.find(item => item.key === key);
+    if (!row || receipts.has(key)) throw Object.assign(new Error('请重新读取样稿。'), {status:409});
+    return row;
+  }
+  window.WeMediaReview = Object.freeze({
+    async devices() { return deviceSnapshot(); },
+    async selectDevice(id) {
+      if (!devices.some(d => d.id === id && d.status === 'online')) throw Error('设备离线。');
+      selected = id;
+      return deviceSnapshot();
+    },
+    async queue() {
+      return {items:rows.filter(row => !receipts.has(row.key)).map(({body, ...item}) => item),
+        tags, updated_at:stamp()};
+    },
+    async detail(key) { return structuredClone(pending(key)); },
+    async receipt(key) { return receipts.get(key) || null; },
+    async submit(key, {decision, feedback}) {
+      pending(key);
+      const score = feedback?.score;
+      if (!['approved','rejected'].includes(decision) || !Number.isInteger(score) ||
+          score < 1 || score > 5 || decision === 'approved' && score < 3) throw Error('请确认样稿评分。');
+      const receipt = {saved:true, key, decision, at:stamp(), id:'sample-' + (receipts.size + 1)};
+      receipts.set(key, receipt);
+      return receipt;
+    },
+  });
+  if (location.hash === '#review') {
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelector('[data-action="open-detail"]')?.click();
+    }, {once:true});
+  }
+})({"strong_cover":"封面吸引人","clear_hierarchy":"层次清楚","real_product":"真实产品展示","useful_tutorial":"实用教程","concise":"简洁有重点","consistent_brand":"品牌风格统一","manual_like":"太像说明书","repetitive_layout":"版式雷同","weak_cover":"封面不吸引","missing_demo":"缺少实际演示","too_much_text":"文字太多","poor_color":"配色不协调","inaccurate":"事实需核对","platform_mismatch":"不适合目标平台","weak_value":"缺少读者价值"});
+(() => {
+  'use strict';
+
+  const queueScreen = document.querySelector('#queue-screen');
+  const detailScreen = document.querySelector('#detail-screen');
+  const queueContent = document.querySelector('#queue-content');
+  const detailContent = document.querySelector('#detail-content');
+  const queueCount = document.querySelector('#queue-count');
+  const liveStatus = document.querySelector('#live-status');
+  const topbarRefresh = document.querySelector('.topbar [data-action="refresh-queue"]');
+  const decisionDialog = document.querySelector('#decision-dialog');
+  const decisionCopy = document.querySelector('#decision-copy');
+  const confirmDecision = document.querySelector('#confirm-decision');
+  const deviceMenuButton = document.querySelector('#device-menu-button');
+  const backToQueueButton = document.querySelector('#back-to-queue-button');
+  const devicePanel = document.querySelector('#device-panel');
+  const deviceList = document.querySelector('#device-list');
+  const deviceStatus = document.querySelector('#device-status');
+  const deviceRefreshButton = document.querySelector('[data-action="refresh-devices"]');
+  const feedbackDrafts = new Map();
+  const deferredKeys = new Set();
+  let deviceRefreshTimer = null;
+
+  const state = {
+    items: [],
+    tags: {},
+    detail: null,
+    currentKey: null,
+    screen: 'queue',
+    hasReadQueue: false,
+    queueLoading: false,
+    detailLoading: false,
+    detailError: '',
+    phase: 'idle',
+    phaseMessage: '',
+    phaseTone: 'info',
+    pendingDecision: null,
+    pendingReceipt: null,
+    lastCompleted: false,
+    completedCount: 0,
+    backgrounded: false,
+    devices: [],
+    selectedDevice: null,
+    devicesError: '',
+    devicesLoading: false,
+    deviceSwitching: false,
+    deviceMenuOpen: false,
+    optionalFeedbackOpen: false
+  };
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = String(text);
+    return node;
+  }
+
+  function button(label, action, className, attrs = {}) {
+    const node = element('button', className, label);
+    node.type = 'button';
+    node.dataset.action = action;
+    for (const [name, value] of Object.entries(attrs)) {
+      if (name === 'disabled') node.disabled = Boolean(value);
+      else if (name === 'pressed') node.setAttribute('aria-pressed', String(Boolean(value)));
+      else node.setAttribute(name, String(value));
+    }
+    return node;
+  }
+
+  function textField(label) {
+    const wrapper = element('div', 'review-field');
+    wrapper.append(element('span', 'field-label', label));
+    return wrapper;
+  }
+
+  function shortExcerpt(value) {
+    if (typeof value !== 'string') return '';
+    const chars = Array.from(value.trim());
+    return chars.length > 85 ? `${chars.slice(0, 82).join('')}…` : value.trim();
+  }
+
+  function setLive(message, tone = 'info') {
+    liveStatus.textContent = message || '';
+    liveStatus.dataset.tone = tone;
+    syncLiveStatusVisibility();
+  }
+
+  function syncLiveStatusVisibility() {
+    const message = liveStatus.textContent;
+    const shownInDetail = state.screen === 'detail' && state.phaseMessage && message === state.phaseMessage;
+    liveStatus.hidden = !message || Boolean(shownInDetail);
+  }
+
+  function normalizeDeviceSnapshot(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.devices)) {
+      throw new Error('设备列表暂不可用，请重新读取。');
+    }
+    const devices = data.devices.filter(device => device && typeof device.id === 'string' && device.id &&
+      typeof device.name === 'string' && ['online', 'offline', 'unknown'].includes(device.status))
+      .map(device => ({ id: device.id, name: device.name, status: device.status,
+        kind: device.kind === 'phone' ? 'phone' : 'desktop' }));
+    if (devices.length !== data.devices.length) throw new Error('设备状态暂不可用，请重新读取。');
+    const selected = typeof data.selected === 'string' && devices.some(device => device.id === data.selected)
+      ? data.selected : null;
+    return { devices, selected };
+  }
+
+  function renderDeviceMenu() {
+    devicePanel.hidden = !state.deviceMenuOpen;
+    deviceMenuButton.setAttribute('aria-expanded', String(state.deviceMenuOpen));
+    const focusedId = deviceList.contains(document.activeElement) ? document.activeElement.dataset.deviceId : null;
+    deviceList.replaceChildren();
+    deviceStatus.textContent = state.devicesError || (state.devicesLoading ? '正在更新设备状态…' : '');
+    deviceStatus.dataset.tone = state.devicesError ? 'error' : 'info';
+    deviceStatus.hidden = !state.devicesError && !state.devicesLoading;
+    deviceRefreshButton.disabled = state.devicesLoading || state.deviceSwitching;
+    deviceRefreshButton.textContent = state.devicesLoading ? '正在刷新…' : state.devicesError ? '重试' : '刷新设备';
+
+    if (state.devices.length) {
+      for (const device of state.devices) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'device-option';
+        option.dataset.action = 'select-device';
+        option.dataset.deviceId = device.id;
+        option.setAttribute('aria-pressed', String(device.id === state.selectedDevice));
+        option.disabled = state.devicesLoading || state.deviceSwitching || state.phase !== 'idle' || device.status !== 'online' || device.id === state.selectedDevice;
+        const name = element('span', 'device-name', device.name);
+        const status = element('span', 'device-state', device.status === 'online' ? '在线' : device.status === 'offline' ? '离线' : '未能确认');
+        status.dataset.status = device.status;
+        status.prepend(element('span', 'device-dot'));
+        const check = element('span', 'device-check', device.id === state.selectedDevice ? '✓' : '');
+        check.setAttribute('aria-hidden', 'true');
+        option.append(name, status, check);
+        deviceList.append(option);
+      }
+    } else if (state.devicesLoading) {
+      deviceList.append(element('p', 'device-empty', '正在读取设备…'));
+    } else if (!state.devicesError) {
+      deviceList.append(element('p', 'device-empty', '当前没有可用设备。'));
+    }
+
+    if (focusedId) {
+      const restored = [...deviceList.querySelectorAll('[data-device-id]')].find(item => item.dataset.deviceId === focusedId);
+      restored?.focus({ preventScroll: true });
+    }
+  }
+
+  async function refreshDevices({ silent = false } = {}) {
+    if (state.devicesLoading) return;
+    if (!window.WeMediaReview || typeof window.WeMediaReview.devices !== 'function') {
+      state.devices = [];
+      state.selectedDevice = null;
+      state.devicesError = '设备状态暂未连接。';
+      if (!silent || state.deviceMenuOpen) renderDeviceMenu();
+      return;
+    }
+    state.devicesLoading = true;
+    state.devicesError = '';
+    if (!silent || state.deviceMenuOpen) renderDeviceMenu();
+    try {
+      const snapshot = normalizeDeviceSnapshot(await window.WeMediaReview.devices());
+      state.devices = snapshot.devices;
+      state.selectedDevice = snapshot.selected;
+      state.devicesError = '';
+    } catch (error) {
+      state.devices = [];
+      state.selectedDevice = null;
+      state.devicesError = `未能确认设备状态。${error?.message || '请重试。'}`;
+    } finally {
+      state.devicesLoading = false;
+      if (!silent || state.deviceMenuOpen) renderDeviceMenu();
+    }
+  }
+
+  function startDeviceRefreshTimer() {
+    window.clearInterval(deviceRefreshTimer);
+    deviceRefreshTimer = window.setInterval(() => {
+      if (state.deviceMenuOpen && !document.hidden) refreshDevices({ silent: true });
+    }, 15000);
+  }
+
+  function closeDeviceMenu(returnFocus = false) {
+    if (!state.deviceMenuOpen) return;
+    state.deviceMenuOpen = false;
+    window.clearInterval(deviceRefreshTimer);
+    renderDeviceMenu();
+    if (returnFocus) deviceMenuButton.focus({ preventScroll: true });
+  }
+
+  function toggleDeviceMenu() {
+    if (state.deviceMenuOpen) {
+      closeDeviceMenu();
+      return;
+    }
+    state.deviceMenuOpen = true;
+    renderDeviceMenu();
+    refreshDevices({ silent: true });
+    startDeviceRefreshTimer();
+  }
+
+  async function selectDevice(id) {
+    const device = state.devices.find(candidate => candidate.id === id);
+    if (!device || device.status !== 'online' || id === state.selectedDevice || state.deviceSwitching ||
+      state.phase !== 'idle' || typeof window.WeMediaReview?.selectDevice !== 'function') return;
+    const scrollY = window.scrollY;
+    const reviewKey = state.currentKey;
+    state.deviceSwitching = true;
+    state.devicesError = '';
+    renderDeviceMenu();
+    render();
+    let selectionConfirmed = false;
+    try {
+      const snapshot = normalizeDeviceSnapshot(await window.WeMediaReview.selectDevice(id));
+      state.devices = snapshot.devices;
+      state.selectedDevice = snapshot.selected;
+      if (snapshot.selected !== id) throw new Error('设备切换结果暂未确认，请重新读取设备状态。');
+      selectionConfirmed = true;
+      try {
+        if (reviewKey && state.screen === 'detail') {
+          const detail = await window.WeMediaReview.detail(reviewKey);
+          if (!detail || typeof detail !== 'object' || detail.key !== reviewKey) throw new Error('稿件版本暂不可用。');
+          state.detail = detail;
+          state.detailError = '';
+          state.phaseMessage = '工作设备已切换，当前稿件已重新读取。评分与意见已保留。';
+          state.phaseTone = 'success';
+        } else {
+          state.phaseMessage = '工作设备已切换，当前待审批项已保留。';
+          state.phaseTone = 'info';
+        }
+        setLive(state.phaseMessage, 'success');
+      } catch (error) {
+        state.phase = 'conflict';
+        state.phaseMessage = `工作设备已切换，但当前稿件暂时无法核对。审核意见已保留。${error?.message || ''}`.trim();
+        state.phaseTone = 'error';
+        setLive(state.phaseMessage, 'error');
+      }
+    } catch (error) {
+      const message = error?.message || '暂时无法切换工作设备。';
+      state.devices = [];
+      state.selectedDevice = null;
+      state.devicesError = message;
+      try {
+        const snapshot = normalizeDeviceSnapshot(await window.WeMediaReview.devices());
+        state.devices = snapshot.devices;
+        state.selectedDevice = snapshot.selected;
+        state.devicesError = message;
+      } catch { /* Keep the unconfirmed state visible; never infer that a device is online. */ }
+      setLive(message, 'error');
+    } finally {
+      state.deviceSwitching = false;
+      if (selectionConfirmed) {
+        state.deviceMenuOpen = false;
+        window.clearInterval(deviceRefreshTimer);
+      }
+      renderDeviceMenu();
+      render();
+      if (selectionConfirmed) deviceMenuButton.focus({ preventScroll: true });
+      window.scrollTo({ top: scrollY, behavior: 'auto' });
+    }
+  }
+
+  function sortedItems(items) {
+    return [...items].filter(item => item && typeof item.key === 'string' && /^[a-f0-9]{64}$/.test(item.key))
+      .map((item, index) => ({ ...item, __position: index }))
+      .sort((a, b) => Number(b.priority === 'urgent') - Number(a.priority === 'urgent') || a.__position - b.__position)
+      .map(({ __position, ...item }) => item);
+  }
+
+  function currentItem() {
+    return state.items.find(item => item.key === state.currentKey) || null;
+  }
+
+  function reviewDraft(key = state.currentKey) {
+    if (!key) return { score: null, tags: new Set(), pages: new Set(), note: '' };
+    if (!feedbackDrafts.has(key)) feedbackDrafts.set(key, { score: null, tags: new Set(), pages: new Set(), note: '' });
+    return feedbackDrafts.get(key);
+  }
+
+  function nextAvailable(exceptKey = null) {
+    return state.items.find(item => item.key !== exceptKey && !deferredKeys.has(item.key)) || null;
+  }
+
+  function firstAvailable() {
+    return state.items.find(item => !deferredKeys.has(item.key)) || null;
+  }
+
+  function updateQueue(data) {
+    if (!data || !Array.isArray(data.items)) throw new Error('待审批列表格式暂不可用，请重新读取。');
+    const previousKey = state.currentKey;
+    state.items = sortedItems(data.items);
+    state.tags = data.tags && typeof data.tags === 'object' && !Array.isArray(data.tags) ? data.tags : {};
+    state.hasReadQueue = true;
+    const alive = new Set(state.items.map(item => item.key));
+    for (const key of deferredKeys) if (!alive.has(key)) deferredKeys.delete(key);
+
+    if (!previousKey || !alive.has(previousKey)) {
+      state.currentKey = previousKey && state.screen === 'detail'
+        ? previousKey
+        : firstAvailable()?.key || null;
+      if (previousKey && !alive.has(previousKey)) state.lastCompleted = false;
+    }
+  }
+
+  async function refreshQueue({ initial = false, preserveNotice = false } = {}) {
+    if (state.queueLoading || state.phase === 'submitting' || state.deviceSwitching) return;
+    if (!window.WeMediaReview || typeof window.WeMediaReview.queue !== 'function') {
+      state.hasReadQueue = false;
+      state.queueLoading = false;
+      state.detailError = '审核服务暂未连接。';
+      setLive('暂时无法读取待审批内容，请检查连接后重新读取。', 'error');
+      render();
+      return;
+    }
+    state.queueLoading = true;
+    queueContent.setAttribute('aria-busy', 'true');
+    if (!state.hasReadQueue && state.screen === 'queue') renderQueue();
+    if (!initial && !preserveNotice) setLive('正在重新读取待审批内容…');
+    renderChrome();
+    try {
+      const previousKey = state.currentKey;
+      const data = await window.WeMediaReview.queue();
+      updateQueue(data);
+      if (previousKey && state.screen === 'detail' && !state.items.some(item => item.key === previousKey)) {
+        state.phase = 'conflict';
+        state.phaseMessage = '这项内容已不在待审批列表。你的审核意见已保留，请重新核对结果。';
+        state.phaseTone = 'error';
+        setLive(state.phaseMessage, 'error');
+      }
+      state.detailError = '';
+      if (!preserveNotice) {
+        if (state.phase === 'idle') setLive(initial ? '' : '待审批列表已更新。', initial ? 'info' : 'success');
+        else setLive(state.phaseMessage || '当前审核需要重新核对。', 'error');
+      }
+    } catch (error) {
+      if (!state.hasReadQueue) state.items = [];
+      setLive(error?.message || '暂时无法读取待审批内容，请重新读取。', 'error');
+    } finally {
+      state.queueLoading = false;
+      queueContent.setAttribute('aria-busy', 'false');
+      render();
+    }
+  }
+
+  function addMeta(parent, values, priority) {
+    const meta = element('div', 'card-meta');
+    const context = values.context && typeof values.context === 'object' && !Array.isArray(values.context) ? values.context : {};
+    const parts = [
+      ...(priority === 'urgent' ? [{ text: '优先处理', className: 'priority' }] : []),
+      { text: values.brand },
+      { text: context.platform || values.platform },
+      { text: context.kind_label }
+    ].filter(part => typeof part.text === 'string' && part.text.trim());
+    for (const part of parts) {
+      meta.append(element('span', `meta-part${part.className ? ` ${part.className}` : ''}`, part.text.trim()));
+    }
+    if (meta.childNodes.length) parent.append(meta);
+  }
+
+  function reviewContext(values) {
+    return values?.context && typeof values.context === 'object' && !Array.isArray(values.context)
+      ? values.context : null;
+  }
+
+  function contextValue(context, key) {
+    return typeof context?.[key] === 'string' ? context[key].trim() : '';
+  }
+
+  function renderQueueContext(card, item) {
+    const context = reviewContext(item);
+    if (!context) {
+      const excerpt = shortExcerpt(item.excerpt);
+      if (excerpt) card.append(element('p', 'queue-excerpt', excerpt));
+      return;
+    }
+    const project = contextValue(context, 'project');
+    const objective = contextValue(context, 'objective');
+    const rationale = contextValue(context, 'rationale');
+    const recommendation = contextValue(context, 'recommendation');
+    if (!project && !objective && !rationale && !recommendation) return;
+    const summary = element('div', 'queue-context');
+    if (project) summary.append(element('p', 'queue-project', project));
+    if (objective) summary.append(element('p', 'queue-objective', objective));
+    if (rationale) {
+      const reason = element('p', 'queue-rationale');
+      reason.append(element('span', 'queue-context-label', contextValue(context, 'reason_label') || '推荐依据'), document.createTextNode(` ${rationale}`));
+      summary.append(reason);
+    }
+    if (recommendation) {
+      const suggestion = element('p', 'queue-recommendation');
+      suggestion.append(element('span', 'queue-context-label', '管家建议'), document.createTextNode(` ${recommendation}`));
+      summary.append(suggestion);
+    }
+    card.append(summary);
+  }
+
+  function renderQueue() {
+    queueContent.replaceChildren();
+    queueCount.textContent = state.hasReadQueue ? `${state.items.length} 项` : '读取中';
+    queueContent.setAttribute('aria-busy', String(state.queueLoading || !state.hasReadQueue));
+
+    if (!state.hasReadQueue && state.queueLoading) {
+      const loading = element('div', 'loading-state');
+      loading.append(element('h2', '', '正在读取待审批内容'), element('p', '', '请稍候。'));
+      queueContent.append(loading);
+      return;
+    }
+
+    if (!state.hasReadQueue) {
+      const error = element('div', 'error-state');
+      error.append(element('h2', '', '暂时无法读取'), element('p', '', '检查连接后，可以重新读取待审批内容。'));
+      error.append(button('重新读取', 'refresh-queue', 'primary-action state-action'));
+      queueContent.append(error);
+      return;
+    }
+
+    if (!state.items.length) {
+      const empty = element('div', 'empty-state');
+      empty.append(element('h2', '', state.lastCompleted ? '本次审核已完成' : '当前没有待审批内容'));
+      empty.append(element('p', '', state.lastCompleted ? `已完成 ${state.completedCount} 项。` : '有新的内容需要你处理时，会显示在这里。'));
+      queueContent.append(empty);
+      return;
+    }
+
+    let item = currentItem();
+    if (!item) item = firstAvailable();
+    if (!item) {
+      const allDeferred = element('div', 'empty-state');
+      allDeferred.append(element('h2', '', '这些内容已暂缓'));
+      allDeferred.append(element('p', '', `${state.items.length} 项仍待审批。你可以恢复一项继续查看。`));
+      allDeferred.append(button('查看稍后处理的内容', 'restore-deferred', 'primary-action state-action'));
+      queueContent.append(allDeferred);
+      return;
+    }
+    state.currentKey = item.key;
+
+    const position = state.items.findIndex(entry => entry.key === item.key) + 1;
+    const deck = element('div', 'card-deck');
+    const card = element('article', 'queue-card');
+    addMeta(card, item, item.priority);
+    card.append(element('h2', '', item.title || '待审核内容'));
+    renderQueueContext(card, item);
+    card.append(element('p', 'queue-position', `第 ${position} 项 · 共 ${state.items.length} 项`));
+    deck.append(card);
+
+    const actions = element('div', 'card-actions');
+    actions.append(button('查看内容', 'open-detail', 'primary-action', { disabled: state.queueLoading || state.deviceSwitching }));
+    actions.append(button('稍后看', 'defer-current', 'secondary-action', { disabled: state.queueLoading || state.deviceSwitching, 'aria-label': `稍后查看：${item.title || '待审核内容'}` }));
+    queueContent.append(deck, actions);
+
+    const deferredCount = state.items.filter(entry => deferredKeys.has(entry.key)).length;
+    if (deferredCount) queueContent.append(element('p', 'deferred-note', `已暂缓 ${deferredCount} 项。`));
+  }
+
+  function mediaUrl(value) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const url = new URL(value, location.href);
+      if (!['http:', 'https:'].includes(url.protocol) || url.origin !== location.origin) return null;
+      return url.href;
+    } catch { return null; }
+  }
+
+  function renderMedia(container, detail) {
+    const media = Array.isArray(detail.media) ? detail.media : [];
+    const count = Number.isInteger(detail.media_count) ? detail.media_count : media.length;
+    const note = typeof detail.media_note === 'string' ? detail.media_note.trim() : '';
+    if (!media.length && (count <= 0 || note)) return;
+    const section = element('section', 'content-section');
+    section.append(element('h2', '', count ? `图片与视频 · ${count}` : '图片与视频'));
+    if (!media.length && !note) section.append(element('p', 'media-empty', '媒体内容暂时无法在这里显示。'));
+    const list = element('div', 'media-list');
+    for (const entry of media) {
+      const figure = element('figure', 'media-item');
+      const url = mediaUrl(entry?.url);
+      const title = typeof entry?.title === 'string' ? entry.title : '';
+      if (!url) {
+        figure.append(element('p', 'media-unavailable', title || '此媒体暂时无法在这里显示。'));
+      } else if (entry.kind === 'image') {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = title || '稿件图片';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        figure.append(img);
+        if (title) figure.append(element('figcaption', '', title));
+      } else if (entry.kind === 'video') {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.src = url;
+        video.setAttribute('aria-label', title || '稿件视频');
+        figure.append(video);
+        if (title) figure.append(element('figcaption', '', title));
+      } else {
+        figure.append(element('p', 'media-unavailable', title || '此媒体暂时无法在这里显示。'));
+      }
+      if (Number.isInteger(entry?.page) && entry.page >= 1 && entry.page <= 6) {
+        figure.append(element('figcaption', '', `第 ${entry.page} 页`));
+      }
+      list.append(figure);
+    }
+    if (media.length) section.append(list);
+    container.append(section);
+  }
+
+  function renderChannels(container, detail) {
+    const channels = (Array.isArray(detail.channels) ? detail.channels : []).filter(channel => {
+      const title = typeof channel?.title === 'string' && channel.title.trim();
+      const text = typeof channel?.text === 'string' && channel.text.trim();
+      return Boolean(title || text);
+    });
+    if (!channels.length) return;
+    const section = element('section', 'content-section');
+    section.append(element('h2', '', '发布平台内容'));
+    const list = element('div', 'channel-list');
+    for (const channel of channels) {
+      const article = element('article', 'channel-item');
+      const platform = typeof channel?.platform === 'string' ? channel.platform.trim() : '';
+      const title = typeof channel?.title === 'string' ? channel.title.trim() : '';
+      const text = typeof channel?.text === 'string' ? channel.text : '';
+      const header = [platform, title].filter(Boolean).join(' · ');
+      if (header) article.append(element('p', 'channel-meta', header));
+      if (text.trim()) article.append(element('p', 'channel-copy', text));
+      list.append(article);
+    }
+    section.append(list);
+    container.append(section);
+  }
+
+  function renderArticleBody(container, value) {
+    const section = element('section', 'article-content');
+    section.setAttribute('aria-label', '稿件正文');
+    const heading = element('h2', 'article-heading');
+    heading.append(element('span', 'article-mark'), document.createTextNode('原稿'));
+    const article = element('div', 'article-body');
+    const paragraphs = typeof value === 'string'
+      ? value.trim().split(/\r?\n\s*\r?\n/).map(part => part.trim()).filter(Boolean)
+      : [];
+    const content = paragraphs.length ? paragraphs : ['正文暂不可用。'];
+    for (const paragraph of content) {
+      const block = element('p', 'article-paragraph');
+      const lines = paragraph.split(/\r?\n/);
+      lines.forEach((line, index) => {
+        if (index) block.append(document.createElement('br'));
+        block.append(document.createTextNode(line));
+      });
+      article.append(block);
+    }
+    section.append(heading, article);
+    container.append(section);
+  }
+
+  function renderDecisionContext(container, context) {
+    const keys = ['project', 'objective', 'rationale', 'decision', 'outcome', 'evidence', 'recommendation'];
+    if (!context || !keys.some(key => contextValue(context, key))) return;
+    const section = element('section', 'decision-context');
+    section.setAttribute('aria-label', '本次审核背景');
+
+    const project = contextValue(context, 'project');
+    const heading = element('div', 'decision-context-heading');
+    heading.append(element('p', 'context-project', project || '审核背景'));
+    const evidence = contextValue(context, 'evidence');
+    if (evidence) {
+      const details = element('details', 'context-evidence');
+      details.append(element('summary', '', '查看依据'), element('p', '', evidence));
+      heading.append(details);
+    }
+    section.append(heading);
+
+    const decision = contextValue(context, 'decision');
+    if (decision) section.append(element('p', 'context-decision', decision));
+
+    const objective = contextValue(context, 'objective');
+    const rationale = contextValue(context, 'rationale');
+    if (objective || rationale) {
+      const overview = element('div', 'context-overview');
+      if (objective) {
+        const use = element('div', 'context-fact');
+        use.append(element('span', 'context-label', '任务用途'), document.createTextNode(objective));
+        overview.append(use);
+      }
+      if (rationale) {
+        const reason = element('div', 'context-fact');
+        reason.append(element('span', 'context-label', contextValue(context, 'reason_label') || '推荐依据'), document.createTextNode(rationale));
+        overview.append(reason);
+      }
+      section.append(overview);
+    }
+
+    const recommendation = contextValue(context, 'recommendation');
+    if (recommendation) {
+      const suggestion = element('p', 'context-recommendation');
+      suggestion.append(element('span', 'context-label', '管家建议'), document.createTextNode(recommendation));
+      section.append(suggestion);
+    }
+
+    const outcome = contextValue(context, 'outcome');
+    if (outcome) {
+      const result = element('p', 'context-outcome');
+      result.append(element('span', 'context-label', '通过后'), document.createTextNode(outcome));
+      section.append(result);
+    }
+    container.append(section);
+  }
+
+  function canApprove(detail) {
+    return detail?.can_approve === true || detail?.item?.can_approve === true;
+  }
+
+  function mediaNote(detail) {
+    return typeof detail?.media_note === 'string' ? detail.media_note.trim() : '';
+  }
+
+  function availablePages(detail) {
+    if (detail?.kind !== 'promo' || !Array.isArray(detail.media)) return new Set();
+    return new Set(detail.media.map(entry => entry?.page)
+      .filter(page => Number.isInteger(page) && page >= 1 && page <= 6));
+  }
+
+  function selectedScore() { return reviewDraft().score; }
+
+  function optionalFeedbackSelectionText(detail = state.detail) {
+    const draft = reviewDraft();
+    const tags = detail?.tags && typeof detail.tags === 'object' && !Array.isArray(detail.tags) ? detail.tags : state.tags;
+    const selected = [];
+    for (const key of draft.tags) {
+      if (typeof tags[key] === 'string' && tags[key].trim()) selected.push(tags[key].trim());
+    }
+    for (const page of [...draft.pages].filter(page => availablePages(detail).has(page)).sort((a, b) => a - b)) {
+      selected.push(`第 ${page} 页`);
+    }
+    const note = draft.note.trim().replace(/\s+/g, ' ');
+    if (note) {
+      const excerpt = Array.from(note);
+      selected.push(`备注：${excerpt.slice(0, 18).join('')}${excerpt.length > 18 ? '…' : ''}`);
+    }
+    if (selected.length) return `${selected.slice(0, 2).join(' · ')}${selected.length > 2 ? ` · 等 ${selected.length} 项` : ''}`;
+
+    const labels = [];
+    if (Object.keys(tags || {}).length) labels.push('反馈标签');
+    if (availablePages(detail).size) labels.push('页码');
+    labels.push('补充意见');
+    return labels.join(' · ');
+  }
+
+  function updateOptionalFeedbackSummary() {
+    const summary = document.querySelector('#optional-feedback-selection');
+    if (!summary) return;
+    summary.textContent = optionalFeedbackSelectionText();
+  }
+
+  function scoreInterpretation(score, allowed, textOnly = false) {
+    if (score === null) {
+      if (!allowed) return '1–2 分需修改 · 3–5 分暂不可通过';
+      return textOnly ? '1–2 分需修改 · 3–5 分可通过文字' : '1–2 分需修改 · 3–5 分可通过';
+    }
+    if (score < 3) return `已选 ${score} 分 · 需修改`;
+    if (!allowed) return `${score} 分 · 媒体未核验，暂不可通过`;
+    return textOnly ? `${score} 分 · 可通过文字` : `${score} 分 · 可通过`;
+  }
+
+  function buildReviewForm(detail) {
+    const form = element('section', 'review-form');
+    form.setAttribute('aria-labelledby', 'review-heading');
+    const allowed = canApprove(detail);
+    const tagOptions = detail.tags && typeof detail.tags === 'object' && !Array.isArray(detail.tags) ? detail.tags : state.tags;
+    const tagEntries = Object.entries(tagOptions || {}).filter(([key, label]) => typeof key === 'string' && typeof label === 'string' && label.trim());
+    const pages = [...availablePages(detail)].sort((a, b) => a - b);
+
+    const heading = element('div', 'review-heading');
+    heading.id = 'review-heading';
+    const ratingTitle = element('div', 'review-heading-title');
+    ratingTitle.append(element('h2', '', '内容评分'), element('span', 'required-note', '必选'));
+    heading.append(ratingTitle);
+    const textOnly = Boolean(mediaNote(detail));
+    const guide = element('p', 'score-guide', scoreInterpretation(reviewDraft().score, allowed, textOnly));
+    guide.id = 'score-interpretation';
+    guide.setAttribute('aria-live', 'polite');
+    heading.append(guide);
+    form.append(heading);
+
+    const rating = element('div', 'review-field rating-field');
+    rating.setAttribute('aria-label', '内容评分');
+    const scoreRow = element('div', 'score-row');
+    scoreRow.setAttribute('role', 'group');
+    scoreRow.setAttribute('aria-label', '选择 1 到 5 分');
+    for (let score = 1; score <= 5; score++) {
+      const scoreMeaning = score < 3 ? '需修改' : allowed ? '可通过' : '暂不可通过';
+      scoreRow.append(button(`${score}`, 'select-score', 'score-button', {
+        pressed: reviewDraft().score === score,
+        'aria-label': `${score} 分，${scoreMeaning}`,
+        'data-score': score,
+        disabled: state.phase !== 'idle' || state.deviceSwitching
+      }));
+    }
+    rating.append(scoreRow);
+    form.append(rating);
+
+    const optional = element('details', 'optional-feedback');
+    optional.id = 'optional-feedback';
+    optional.open = state.optionalFeedbackOpen;
+    optional.addEventListener('toggle', () => { state.optionalFeedbackOpen = optional.open; });
+    const summary = element('summary', 'optional-feedback-summary');
+    summary.append(element('span', 'optional-feedback-title', '可选反馈'));
+    summary.append(element('span', 'optional-feedback-selection', optionalFeedbackSelectionText(detail)));
+    summary.id = 'optional-feedback-summary';
+    const selection = summary.querySelector('.optional-feedback-selection');
+    selection.id = 'optional-feedback-selection';
+    optional.append(summary);
+    const optionalContent = element('div', 'optional-feedback-content');
+
+    if (tagEntries.length) {
+      const field = textField('反馈标签（可选）');
+      const list = element('div', 'tag-list');
+      list.setAttribute('role', 'group');
+      list.setAttribute('aria-label', '可选反馈标签');
+      for (const [key, label] of tagEntries) {
+        list.append(button(label, 'toggle-tag', 'tag-button', {
+          pressed: reviewDraft().tags.has(key),
+          'aria-pressed': reviewDraft().tags.has(key),
+          'data-tag': key,
+          disabled: state.phase !== 'idle' || state.deviceSwitching
+        }));
+      }
+      field.append(list);
+      optionalContent.append(field);
+    }
+
+    if (pages.length) {
+      const pageField = textField('问题页码（可选）');
+      const pageRow = element('div', 'page-row');
+      pageRow.setAttribute('role', 'group');
+      pageRow.setAttribute('aria-label', '选择问题页码');
+      for (const page of pages) {
+        pageRow.append(button(`${page}`, 'toggle-page', 'page-button', {
+          pressed: reviewDraft().pages.has(page),
+          'aria-label': `第 ${page} 页`,
+          'data-page': page,
+          disabled: state.phase !== 'idle' || state.deviceSwitching
+        }));
+      }
+      pageField.append(pageRow);
+      optionalContent.append(pageField);
+    }
+
+    const noteField = element('div', 'review-field');
+    const noteLabel = element('label', 'field-label', '补充意见（可选）');
+    noteLabel.setAttribute('for', 'review-note');
+    const note = element('textarea', 'note-input');
+    note.id = 'review-note';
+    note.maxLength = 1200;
+    note.rows = 3;
+    note.placeholder = '写下需要修改或保留的地方';
+    note.value = reviewDraft().note;
+    note.disabled = state.phase !== 'idle' || state.deviceSwitching;
+    note.dataset.note = 'true';
+    noteField.append(noteLabel, note);
+    optionalContent.append(noteField);
+    optional.append(optionalContent);
+    form.append(optional);
+
+    const mediaNoteText = mediaNote(detail);
+    if (mediaNoteText || !allowed) {
+      const warning = element('p', 'media-warning', mediaNoteText || '媒体核验尚未通过，可以退回修改。通过操作暂不可用。');
+      if (allowed && mediaNoteText) warning.dataset.tone = 'info';
+      warning.setAttribute('role', 'note');
+      form.append(warning);
+    }
+
+    const actions = element('div', 'decision-actions');
+    const score = selectedScore();
+    const approvedEnabled = score !== null && score >= 3 && allowed && state.phase === 'idle' && !state.deviceSwitching;
+    const rejectedEnabled = score !== null && score >= 1 && state.phase === 'idle' && !state.deviceSwitching;
+    const returnPrimary = score !== null && !approvedEnabled;
+    const textOnlyApproval = allowed && Boolean(mediaNoteText);
+    const approve = button('通过审核', 'ask-approve', returnPrimary ? 'secondary-action' : 'primary-action', {
+      disabled: !approvedEnabled,
+      'aria-label': textOnlyApproval ? '通过文字审核，仅审核文字，不会自动发布' : '通过内容审核，不会自动发布'
+    });
+    approve.textContent = textOnlyApproval ? '通过文字审核' : '通过审核';
+    const reject = button('退回修改', 'ask-reject', returnPrimary ? 'primary-action' : 'secondary-action', {
+      disabled: !rejectedEnabled,
+      'data-danger': 'true'
+    });
+    actions.append(approve, reject);
+    form.append(actions);
+
+    const needsRecovery = ['conflict', 'unknown', 'receipt-wait'].includes(state.phase);
+    if (state.phaseMessage || needsRecovery) {
+      const recovery = element('div', needsRecovery ? 'review-recovery' : 'decision-feedback');
+      if (state.phaseMessage) {
+        const status = element('p', 'decision-status', state.phaseMessage);
+        status.setAttribute('role', 'status');
+        status.setAttribute('aria-live', 'polite');
+        if (state.phaseTone === 'error') status.dataset.tone = 'error';
+        else if (state.phaseTone === 'success') status.dataset.tone = 'success';
+        recovery.append(status);
+      }
+      if (needsRecovery) {
+        const label = state.phase === 'conflict' ? '重新核对' : state.phase === 'receipt-wait' ? '核对待审列表' : '核对结果';
+        recovery.append(button(label, 'recheck-result', 'secondary-action state-action'));
+      }
+      form.append(recovery);
+    }
+    return form;
+  }
+
+  function scrollRecoveryIntoView() {
+    const recovery = detailContent.querySelector('.review-recovery');
+    if (!recovery) return;
+    const rect = recovery.getBoundingClientRect();
+    const margin = 12;
+    if (rect.bottom > window.innerHeight - margin) {
+      window.scrollBy({ top: Math.ceil(rect.bottom - window.innerHeight + margin), behavior: 'auto' });
+    } else if (rect.top < margin) {
+      window.scrollBy({ top: Math.floor(rect.top - margin), behavior: 'auto' });
+    }
+  }
+
+  function renderDetail() {
+    detailContent.replaceChildren();
+    detailContent.setAttribute('aria-busy', String(state.detailLoading || state.phase === 'submitting' || state.phase === 'verifying'));
+    if (state.detailLoading) {
+      const loading = element('div', 'loading-state');
+      loading.append(element('h2', '', '正在读取稿件'), element('p', '', '请稍候。'));
+      detailContent.append(loading);
+      syncLiveStatusVisibility();
+      return;
+    }
+    if (state.detailError || !state.detail) {
+      const error = element('div', 'error-state');
+      error.append(element('h2', '', '暂时无法读取稿件'), element('p', '', state.detailError || '请重新读取这项内容。'));
+      error.append(button('重新读取稿件', 'reread-detail', 'primary-action state-action'));
+      detailContent.append(error);
+      syncLiveStatusVisibility();
+      return;
+    }
+
+    const detail = state.detail;
+    const header = element('header', 'detail-header');
+    const context = element('div', 'detail-context');
+    const taskContext = reviewContext(detail) || reviewContext(currentItem()) || {};
+    const metaValues = { ...detail, context: taskContext, platform: taskContext.platform || detail.platform };
+    addMeta(context, metaValues, detail.priority);
+    const position = Math.max(1, state.items.findIndex(item => item.key === state.currentKey) + 1);
+    const total = Math.max(1, state.items.length);
+    const progress = element('div', 'detail-progress');
+    progress.append(element('span', 'detail-position', `${position} / ${state.items.length}`));
+    const progressBar = document.createElement('progress');
+    progressBar.className = 'detail-progress-bar';
+    progressBar.max = total;
+    progressBar.value = Math.min(position, total);
+    progressBar.setAttribute('aria-label', `待审批进度：第 ${position} 项，共 ${state.items.length} 项`);
+    progress.append(progressBar);
+    const title = element('h1', 'detail-title', detail.title || '待审核内容');
+    title.id = 'detail-title';
+    title.tabIndex = -1;
+    context.append(progress);
+    header.append(context, title);
+    detailContent.append(header);
+
+    renderDecisionContext(detailContent, taskContext);
+
+    renderArticleBody(detailContent, detail.body);
+    renderMedia(detailContent, detail);
+    renderChannels(detailContent, detail);
+    detailContent.append(buildReviewForm(detail));
+    syncLiveStatusVisibility();
+  }
+
+  function renderChrome() {
+    queueScreen.hidden = state.screen !== 'queue';
+    detailScreen.hidden = state.screen !== 'detail';
+    if (backToQueueButton) backToQueueButton.hidden = state.screen !== 'detail';
+    if (topbarRefresh) {
+      const onDetail = state.screen === 'detail';
+      topbarRefresh.dataset.action = onDetail ? 'reread-detail' : 'refresh-queue';
+      topbarRefresh.setAttribute('aria-label', onDetail ? '重新读取当前稿件' : '重新读取待审批内容');
+      topbarRefresh.textContent = '重新读取';
+      topbarRefresh.hidden = onDetail && Boolean(state.detailError);
+    }
+    queueCount.textContent = state.hasReadQueue ? `${state.items.length} 项` : state.queueLoading ? '读取中' : '—';
+    syncLiveStatusVisibility();
+  }
+
+  function render() {
+    renderChrome();
+    if (state.screen === 'queue') renderQueue();
+    else renderDetail();
+  }
+
+  async function loadDetail(key, { focusTitle = true } = {}) {
+    state.screen = 'detail';
+    state.detail = null;
+    state.detailError = '';
+    state.detailLoading = true;
+    render();
+    try {
+      const detail = await window.WeMediaReview.detail(key);
+      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) throw new Error('稿件内容暂不可用。');
+      if (detail.key !== key) throw new Error('稿件版本暂不可用，请重新核对。');
+      state.detail = detail;
+      state.detailLoading = false;
+      state.detailError = '';
+    } catch (error) {
+      state.detailLoading = false;
+      state.detailError = error?.message || '暂时无法读取稿件，请重新读取。';
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (focusTitle) document.querySelector('#detail-title')?.focus({ preventScroll: true });
+  }
+
+  async function openDetail() {
+    const item = currentItem();
+    if (!item || state.queueLoading || state.phase !== 'idle' || state.deviceSwitching) return;
+    await loadDetail(item.key);
+  }
+
+  async function rereadDetail() {
+    if (state.deviceSwitching) return;
+    const item = currentItem();
+    if (state.phase === 'unknown' || state.phase === 'conflict' || state.phase === 'receipt-wait') {
+      await recheckResult();
+      return;
+    }
+    if (!item || !window.WeMediaReview) return;
+    state.detailLoading = true;
+    state.detailError = '';
+    renderDetail();
+    try {
+      const detail = await window.WeMediaReview.detail(item.key);
+      if (!detail || typeof detail !== 'object' || Array.isArray(detail)) throw new Error('稿件内容暂不可用。');
+      state.detail = detail;
+      state.detailLoading = false;
+      state.phaseMessage = '稿件已重新读取。原有审核选择已保留。';
+      state.phaseTone = 'success';
+    } catch (error) {
+      state.detailLoading = false;
+      state.detailError = error?.message || '暂时无法重新读取稿件。';
+    }
+    renderDetail();
+  }
+
+  function setCurrent(item) {
+    state.currentKey = item?.key || null;
+    state.detail = null;
+    state.detailError = '';
+    state.detailLoading = false;
+    state.phase = 'idle';
+    state.phaseMessage = '';
+    state.phaseTone = 'info';
+    state.pendingReceipt = null;
+    state.optionalFeedbackOpen = false;
+  }
+
+  function deferCurrent() {
+    const item = currentItem();
+    if (!item || state.queueLoading || state.deviceSwitching) return;
+    deferredKeys.add(item.key);
+    const next = nextAvailable(item.key);
+    if (next) setCurrent(next);
+    else state.currentKey = null;
+    state.lastCompleted = false;
+    setLive('已稍后处理。待审批数量没有变化。');
+    render();
+  }
+
+  function restoreDeferred() {
+    const item = state.items.find(candidate => deferredKeys.has(candidate.key));
+    if (!item) return;
+    deferredKeys.delete(item.key);
+    setCurrent(item);
+    setLive('已恢复一项稍后处理的内容。');
+    render();
+  }
+
+  function backToQueue() {
+    state.screen = 'queue';
+    if (!currentItem()) {
+      const next = firstAvailable();
+      if (next) setCurrent(next);
+      else state.currentKey = null;
+    }
+    render();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    document.querySelector('#queue-title').focus({ preventScroll: true });
+  }
+
+  function toggleFeedback(buttonNode, collection, value) {
+    if (!buttonNode || state.phase !== 'idle' || state.deviceSwitching) return;
+    const draft = reviewDraft();
+    if (collection === 'score') {
+      const score = Number(value);
+      if (!Number.isInteger(score) || score < 1 || score > 5) return;
+      draft.score = draft.score === score ? null : score;
+    } else if (collection === 'tags') {
+      const availableTags = state.detail?.tags && typeof state.detail.tags === 'object' ? state.detail.tags : state.tags;
+      if (typeof value !== 'string' || !Object.hasOwn(availableTags, value)) return;
+      if (draft.tags.has(value)) draft.tags.delete(value); else draft.tags.add(value);
+    } else if (collection === 'pages') {
+      const page = Number(value);
+      if (!availablePages(state.detail).has(page)) return;
+      if (draft.pages.has(page)) draft.pages.delete(page); else draft.pages.add(page);
+    }
+    if (collection === 'score') {
+      for (const control of detailContent.querySelectorAll('[data-action="select-score"]')) {
+        control.setAttribute('aria-pressed', String(Number(control.dataset.score) === draft.score));
+      }
+      const interpretation = detailContent.querySelector('#score-interpretation');
+      if (interpretation) interpretation.textContent = scoreInterpretation(draft.score, canApprove(state.detail), Boolean(mediaNote(state.detail)));
+      const approve = detailContent.querySelector('[data-action="ask-approve"]');
+      const reject = detailContent.querySelector('[data-action="ask-reject"]');
+      const approvedEnabled = draft.score !== null && draft.score >= 3 && canApprove(state.detail);
+      const hasScore = draft.score !== null;
+      const returnPrimary = hasScore && !approvedEnabled;
+      approve.disabled = !approvedEnabled;
+      approve.className = !hasScore || returnPrimary ? 'secondary-action' : 'primary-action';
+      reject.disabled = draft.score === null;
+      reject.className = returnPrimary ? 'primary-action' : 'secondary-action';
+      return;
+    }
+    buttonNode.setAttribute('aria-pressed', String(buttonNode.getAttribute('aria-pressed') !== 'true'));
+    updateOptionalFeedbackSummary();
+  }
+
+  function askDecision(decision) {
+    if (state.phase !== 'idle' || state.deviceSwitching || !reviewDraft().score) return;
+    if (decision === 'approved' && (reviewDraft().score < 3 || !canApprove(state.detail))) return;
+    if (decision !== 'approved' && decision !== 'rejected') return;
+    state.pendingDecision = decision;
+    const textOnlyApproval = decision === 'approved' && canApprove(state.detail) && Boolean(mediaNote(state.detail));
+    const action = decision === 'approved' ? (textOnlyApproval ? '通过这份文字内容' : '通过这份内容') : '退回这份内容修改';
+    const scope = textOnlyApproval ? '仅审核文字；图片和视频仍未审核。' : '';
+    decisionCopy.textContent = `${action}？你选择了 ${reviewDraft().score} 分。${scope}`;
+    confirmDecision.textContent = decision === 'approved' ? (textOnlyApproval ? '确认通过文字' : '确认通过') : '确认退回';
+    decisionDialog.showModal();
+  }
+
+  function validReceipt(receipt, key) {
+    return Boolean(receipt && receipt.saved === true && receipt.key === key &&
+      ['approved', 'rejected'].includes(receipt.decision) && receipt.id && receipt.at);
+  }
+
+  function makeFeedback() {
+    const draft = reviewDraft();
+    const feedback = { score: draft.score };
+    const tags = [...draft.tags];
+    const validPages = availablePages(state.detail);
+    const pages = [...draft.pages].filter(page => validPages.has(page)).sort((a, b) => a - b);
+    const note = draft.note.trim();
+    if (tags.length) feedback.tags = tags;
+    if (pages.length) feedback.pages = pages;
+    if (note) feedback.note = note;
+    return feedback;
+  }
+
+  function updateFromQueue(data) {
+    const previous = state.currentKey;
+    updateQueue(data);
+    if (previous && !state.items.some(item => item.key === previous)) return null;
+    return state.items.find(item => item.key === previous) || null;
+  }
+
+  async function completeAfterReceipt(receipt) {
+    const completedKey = receipt.key;
+    feedbackDrafts.delete(completedKey);
+    deferredKeys.delete(completedKey);
+    state.completedCount += 1;
+    state.lastCompleted = true;
+    state.pendingReceipt = null;
+    state.phase = 'idle';
+    state.phaseMessage = '';
+    state.phaseTone = 'success';
+    state.optionalFeedbackOpen = false;
+    const next = firstAvailable();
+    state.currentKey = next?.key || null;
+    state.detail = null;
+    state.detailError = '';
+    state.detailLoading = false;
+    state.screen = next ? 'detail' : 'queue';
+    if (next) {
+      setLive('审核回执已确认，正在打开下一项。', 'success');
+      await loadDetail(next.key);
+      setLive('上一项已完成，下一项已打开。', 'success');
+    } else {
+      setLive(`审核已完成 ${state.completedCount} 项。`, 'success');
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }
+
+  async function verifyReceiptQueue(receipt, key) {
+    if (!validReceipt(receipt, key)) {
+      state.phase = 'unknown';
+      state.phaseMessage = '暂时无法确认审核回执。你的选择已保留，请重新核对结果。';
+      state.phaseTone = 'error';
+      renderDetail();
+      scrollRecoveryIntoView();
+      return;
+    }
+    state.pendingReceipt = receipt;
+    state.phase = 'verifying';
+    state.phaseMessage = '正在核对回执和待审列表…';
+    state.phaseTone = 'info';
+    setLive(state.phaseMessage);
+    renderDetail();
+    try {
+      const data = await window.WeMediaReview.queue();
+      const remaining = updateFromQueue(data);
+      if (!remaining) {
+        await completeAfterReceipt(receipt);
+        return;
+      }
+      state.phase = 'receipt-wait';
+      state.phaseMessage = '已收到回执，但这项内容仍在待审列表。请重新核对后再继续。';
+      state.phaseTone = 'error';
+      setLive(state.phaseMessage, 'error');
+      renderDetail();
+      scrollRecoveryIntoView();
+    } catch (error) {
+      state.phase = 'receipt-wait';
+      state.phaseMessage = `回执已收到，但待审列表暂时无法确认。${error?.message || '请重新读取。'}`;
+      state.phaseTone = 'error';
+      setLive(state.phaseMessage, 'error');
+      renderDetail();
+      scrollRecoveryIntoView();
+    }
+  }
+
+  async function submitDecision() {
+    const item = currentItem();
+    const decision = state.pendingDecision;
+    state.pendingDecision = null;
+    if (!item || !decision || state.phase !== 'idle' || state.deviceSwitching) return;
+    const draft = reviewDraft(item.key);
+    if (!draft.score || (decision === 'approved' && (draft.score < 3 || !canApprove(state.detail)))) return;
+    const key = item.key;
+    state.phase = 'submitting';
+    state.phaseMessage = '正在提交审核…';
+    state.phaseTone = 'info';
+    setLive(state.phaseMessage);
+    renderDetail();
+    try {
+      const receipt = await window.WeMediaReview.submit(key, { decision, feedback: makeFeedback() });
+      await verifyReceiptQueue(receipt, key);
+    } catch (error) {
+      if (error?.status === 409) {
+        state.phase = 'conflict';
+        state.phaseMessage = '稿件已变化或已被处理。评分、问题和备注已保留，请重新核对后再决定。';
+      } else {
+        state.phase = 'unknown';
+        state.phaseMessage = '没有收到确认。评分、问题和备注已保留，请先核对结果，暂时不能重复提交。';
+      }
+      state.phaseTone = 'error';
+      setLive(error?.status === 409 ? state.phaseMessage : error?.message || state.phaseMessage, 'error');
+      renderDetail();
+      scrollRecoveryIntoView();
+    }
+  }
+
+  async function recheckResult() {
+    const key = state.currentKey;
+    if (!key || !window.WeMediaReview || ['submitting', 'verifying'].includes(state.phase)) return;
+    state.phaseMessage = '正在核对回执和待审列表…';
+    state.phaseTone = 'info';
+    state.phase = 'verifying';
+    setLive(state.phaseMessage);
+    renderDetail();
+    let receipt = state.pendingReceipt;
+    try {
+      if (!receipt) receipt = await window.WeMediaReview.receipt(key);
+      if (validReceipt(receipt, key)) {
+        await verifyReceiptQueue(receipt, key);
+        return;
+      }
+      const data = await window.WeMediaReview.queue();
+      const latest = updateFromQueue(data);
+      if (!latest) {
+        state.phase = 'unknown';
+        state.phaseMessage = '这项内容已不在待审列表，但还没有收到审核回执。请返回后重新读取。';
+        state.phaseTone = 'error';
+        setLive(state.phaseMessage, 'error');
+        renderDetail();
+        scrollRecoveryIntoView();
+        return;
+      }
+      const detail = await window.WeMediaReview.detail(key);
+      state.detail = detail;
+      state.detailError = '';
+      state.phase = 'idle';
+      state.pendingReceipt = null;
+      state.phaseMessage = '已重新读取当前稿件。请核对内容后继续。';
+      state.phaseTone = 'success';
+      setLive(state.phaseMessage, 'success');
+      renderDetail();
+    } catch (error) {
+      state.phase = state.pendingReceipt ? 'receipt-wait' : 'unknown';
+      state.phaseMessage = `核对暂未完成。你的审核选择仍保留。${error?.message || ''}`.trim();
+      state.phaseTone = 'error';
+      setLive(state.phaseMessage, 'error');
+      renderDetail();
+      scrollRecoveryIntoView();
+    }
+  }
+
+  function onClick(event) {
+    if (event.target instanceof Element && event.target.closest('#device-menu-button')) {
+      toggleDeviceMenu();
+      return;
+    }
+    const target = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+    if (!target) return;
+    const action = target.dataset.action;
+    if (action === 'refresh-queue') refreshQueue({ preserveNotice: false });
+    else if (action === 'refresh-devices') refreshDevices({ silent: false });
+    else if (action === 'select-device') selectDevice(target.dataset.deviceId);
+    else if (action === 'open-detail') openDetail();
+    else if (action === 'back-to-queue') backToQueue();
+    else if (action === 'reread-detail') rereadDetail();
+    else if (action === 'defer-current') deferCurrent();
+    else if (action === 'restore-deferred') restoreDeferred();
+    else if (action === 'select-score') toggleFeedback(target, 'score', target.dataset.score);
+    else if (action === 'toggle-tag') toggleFeedback(target, 'tags', target.dataset.tag);
+    else if (action === 'toggle-page') toggleFeedback(target, 'pages', target.dataset.page);
+    else if (action === 'ask-approve') askDecision('approved');
+    else if (action === 'ask-reject') askDecision('rejected');
+    else if (action === 'cancel-decision') decisionDialog.close();
+    else if (action === 'confirm-decision') {
+      if (decisionDialog.open) decisionDialog.close();
+      submitDecision();
+    } else if (action === 'recheck-result') recheckResult();
+  }
+
+  function onInput(event) {
+    if (event.target instanceof HTMLTextAreaElement && event.target.dataset.note === 'true') {
+      reviewDraft().note = event.target.value;
+      updateOptionalFeedbackSummary();
+    }
+  }
+
+  document.addEventListener('click', onClick);
+  document.addEventListener('input', onInput);
+  document.addEventListener('pointerdown', event => {
+    if (state.deviceMenuOpen && !devicePanel.contains(event.target) && !deviceMenuButton.contains(event.target)) closeDeviceMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && state.deviceMenuOpen && !decisionDialog.open) {
+      event.preventDefault();
+      closeDeviceMenu(true);
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    state.backgrounded = document.hidden;
+    if (!document.hidden) refreshDevices({ silent: true });
+  });
+
+  render();
+  refreshQueue({ initial: true });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfaf8">
+  <meta name="description" content="We Media 离线发布体验">
+  <title>We Media · 发布体验</title>
+  <style>
+:root {
+  color-scheme: light;
+  --canvas: #f4f3f0;
+  --paper: #fbfaf8;
+  --ink: #242422;
+  --muted: #6e6c66;
+  --soft: #6d6b64;
+  --wash: #f2f0ec;
+  --accent: #b64738;
+  --accent-dark: #9e3c31;
+  --green: #347151;
+  --focus: #506eb7;
+  --radius: 24px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { min-width: 280px; min-height: 100%; margin: 0; }
+body {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, textarea { font: inherit; }
+button { color: inherit; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid color-mix(in srgb, var(--focus) 72%, transparent); outline-offset: 3px; }
+button:focus:not(:focus-visible), textarea:focus:not(:focus-visible) { outline: none; }
+button:disabled { cursor: not-allowed; opacity: .48; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.app-frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 428px);
+  height: min(900px, calc(100dvh - 64px));
+  min-height: 600px;
+  overflow: hidden;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 60px rgb(48 43 34 / 8%), 0 1px 2px rgb(48 43 34 / 5%);
+}
+.topbar {
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: max(12px, env(safe-area-inset-top)) 22px 10px;
+  background: var(--paper);
+}
+.brand-lockup { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 650; letter-spacing: -.035em; }
+.brand-mark { display: grid; width: 25px; height: 25px; place-items: center; color: var(--accent); }
+.brand-mark svg { width: 22px; height: 22px; }
+.offline-note { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; letter-spacing: .01em; }
+.offline-note i { width: 6px; height: 6px; border-radius: 50%; background: #a29f96; }
+.conversation { display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.thread { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #ddd9d1 transparent; }
+.thread-inner { width: 100%; max-width: 390px; min-height: 100%; margin: 0 auto; padding: 16px 24px 26px; }
+.date-stamp { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 2px 0 26px; color: var(--soft); font-size: 11px; letter-spacing: .02em; }
+.stamp-dot { width: 3px; height: 3px; border-radius: 50%; background: #b8b5ad; }
+.bot-intro { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: 11px; }
+.bot-avatar { display: grid; width: 30px; height: 30px; margin-top: 1px; place-items: center; color: var(--accent); }
+.bot-avatar svg { width: 30px; height: 30px; }
+.intro-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 9px; row-gap: 3px; margin-bottom: 6px; }
+.intro-meta strong { font-size: 13px; font-weight: 650; }
+.intro-meta span { color: var(--muted); font-size: 11px; }
+.intro-copy p { max-width: 315px; margin: 0; color: #4d4b46; font-size: 14px; line-height: 1.7; }
+.user-turn { width: fit-content; max-width: calc(100% - 42px); margin: 21px 0 20px auto; padding: 10px 13px 11px; border-radius: 16px 16px 5px 16px; background: var(--wash); }
+.turn-label { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+.user-turn p { margin: 0; font-size: 14px; line-height: 1.55; }
+.work-area { margin: 0 0 4px 41px; }
+.work-heading { margin: 0 0 6px; color: var(--muted); font-size: 12px; font-weight: 550; }
+.sample-list { display: flex; flex-direction: column; }
+.sample-option {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 4px 10px 0;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.sample-option:hover { background: #f4f2ee; }
+.sample-art { display: block; width: 68px; height: 62px; overflow: hidden; border-radius: 10px; background: #e9e5dd; }
+.sample-art svg { display: block; width: 100%; height: 100%; }
+.sample-copy { min-width: 0; }
+.sample-kind { display: block; margin-bottom: 4px; color: var(--muted); font-size: 11px; }
+.sample-title { display: block; overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 620; line-height: 1.4; text-overflow: ellipsis; }
+.sample-route { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+.sample-arrow { display: grid; width: 24px; height: 24px; place-items: center; color: #8e8a81; }
+.sample-arrow svg { width: 16px; height: 16px; }
+.sample-option.is-blocked .sample-route { color: var(--accent-dark); }
+.sample-divider { height: 1px; margin-left: 81px; background: #ece9e3; }
+.task-hint { margin: 7px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+
+.route-view { padding: 1px 0 8px; animation: arrive 180ms ease-out both; }
+.back-link, .quiet-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.back-link:hover, .quiet-action:hover { background: #f1efeb; color: var(--ink); }
+.back-link svg { width: 15px; height: 15px; }
+.route-title { margin: 12px 0 4px; font-size: 21px; font-weight: 680; letter-spacing: -.035em; line-height: 1.35; }
+.route-subtitle { margin: 0 0 15px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.article-preview { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 13px; align-items: center; margin: 0 0 17px; }
+.article-preview .sample-art { width: 108px; height: 80px; border-radius: 9px; }
+.article-preview h3 { margin: 0 0 5px; font-size: 14px; line-height: 1.42; font-weight: 650; }
+.article-preview p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.article-body { margin: 0 0 17px; color: #57554f; font-size: 12px; line-height: 1.75; }
+.route-assignment { display: flex; align-items: center; gap: 8px; padding: 10px 0; color: #56534d; font-size: 12px; }
+.route-assignment svg { flex: 0 0 auto; width: 16px; height: 16px; color: var(--accent); }
+.route-assignment strong { font-weight: 600; }
+.gates { display: flex; flex-direction: column; margin: 3px 0 14px; }
+.gate-row { display: flex; min-height: 30px; align-items: center; gap: 9px; color: #3f5549; font-size: 12px; }
+.gate-check { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; color: var(--green); }
+.gate-check svg { width: 15px; height: 15px; }
+.video-source { display: flex; gap: 10px; align-items: center; margin: 9px 0 15px; padding: 10px 0; }
+.video-source-icon { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 10px; background: #f0eee9; color: #5d6d65; }
+.video-source-icon svg { width: 19px; height: 19px; }
+.video-source strong { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 620; }
+.video-source span { display: block; color: var(--muted); font-size: 11px; }
+.route-reason { margin: 1px 0 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.block-message { margin: 10px 0 14px; padding: 10px 0 10px 12px; border-left: 2px solid #d27a69; color: #8f4338; font-size: 12px; line-height: 1.6; }
+.status-panel { margin: 12px 0 14px; padding: 12px 0; border-top: 1px solid #eae7e1; border-bottom: 1px solid #eae7e1; }
+.status-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 14px; font-weight: 650; }
+.status-heading .status-symbol { display: grid; width: 19px; height: 19px; place-items: center; color: var(--green); }
+.status-heading .status-symbol svg { width: 17px; height: 17px; }
+.status-copy { margin: 0; color: #5e5b54; font-size: 12px; line-height: 1.65; }
+.status-copy strong { color: var(--ink); font-weight: 600; }
+.status-quiet { margin-top: 7px; color: var(--muted); font-size: 11px; }
+.receipt-line { display: flex; gap: 8px; align-items: baseline; margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.receipt-line strong { color: #4f4d47; font-weight: 560; word-break: break-word; }
+.route-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; margin-top: 12px; }
+.primary-action {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink);
+  color: white;
+  font-size: 13px;
+  font-weight: 580;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+.primary-action:hover { background: #393733; }
+.primary-action:active { transform: translateY(1px); }
+.primary-action svg { width: 15px; height: 15px; }
+.secondary-text { display: inline-flex; min-height: 38px; align-items: center; padding: 4px 0; border: 0; background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; }
+.secondary-text:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.inline-note { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.handoff-note { display: flex; gap: 8px; align-items: flex-start; margin-top: 11px; color: #6b5b41; font-size: 11px; line-height: 1.6; }
+.handoff-note svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 1px; }
+
+.composer {
+  z-index: 1;
+  flex: 0 0 auto;
+  margin: 0 17px max(14px, env(safe-area-inset-bottom));
+  padding: 12px 13px 11px;
+  border: 1px solid #e8e5df;
+  border-radius: 17px;
+  background: #fff;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+.composer:focus-within { border-color: #d9d5cc; background: #fff; }
+.composer textarea {
+  display: block;
+  width: 100%;
+  min-height: 29px;
+  max-height: 92px;
+  resize: vertical;
+  overflow: auto;
+  padding: 1px 0 6px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.composer textarea:focus-visible { outline: none; }
+.composer:has(textarea:focus-visible) { outline: 3px solid color-mix(in srgb, var(--focus) 70%, transparent); outline-offset: 3px; }
+.composer-bottom { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.send-button { display: inline-flex; flex: 0 0 auto; min-height: 37px; align-items: center; gap: 5px; padding: 0 9px 0 11px; border: 0; border-radius: 10px; background: var(--accent); color: white; font-size: 11px; font-weight: 600; cursor: pointer; }
+.send-button:hover { background: var(--accent-dark); }
+.send-button svg { width: 16px; height: 16px; }
+.toast { position: absolute; z-index: 3; right: 18px; bottom: 116px; left: 18px; width: fit-content; max-width: calc(100% - 36px); margin: auto; padding: 9px 13px; border-radius: 10px; background: #2e2d2a; color: white; font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(5px); transition: opacity 160ms ease, transform 160ms ease; }
+.toast.is-visible { opacity: 1; transform: translateY(0); }
+
+@keyframes arrive { from { opacity: .7; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (max-width: 600px) {
+  body { display: block; background: var(--paper); }
+  .app-frame { width: 100%; height: 100vh; height: 100dvh; min-height: 0; border-radius: 0; box-shadow: none; }
+  .topbar { height: 60px; padding-right: 20px; padding-left: 20px; }
+  .thread-inner { padding-right: 21px; padding-left: 21px; }
+  .composer { margin-right: 12px; margin-left: 12px; }
+}
+@media (max-width: 350px) {
+  .topbar { height: 56px; padding-right: 16px; padding-left: 16px; }
+  .thread-inner { padding: 10px 16px 18px; }
+  .date-stamp { margin-bottom: 18px; }
+  .user-turn { margin-top: 15px; margin-bottom: 15px; }
+  .work-area { margin-left: 40px; }
+  .sample-option { grid-template-columns: 58px minmax(0, 1fr) 19px; gap: 9px; min-height: 76px; }
+  .sample-art { width: 58px; height: 54px; }
+  .sample-divider { margin-left: 67px; }
+  .article-preview { grid-template-columns: 86px minmax(0, 1fr); gap: 10px; }
+  .article-preview .sample-art { width: 86px; height: 72px; }
+  .composer { margin-right: 8px; margin-bottom: max(8px, env(safe-area-inset-bottom)); margin-left: 8px; padding: 10px 10px 8px; }
+  .composer-bottom { align-items: flex-end; }
+  .send-button { min-height: 35px; padding: 0 8px; }
+  .send-button span { max-width: 4.5em; white-space: nowrap; }
+}
+
+/* CEO approval queue: one urgent review at a time. */
+.approval-inbox { margin: 0 0 13px; }
+.approval-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin: 0 0 9px; }
+.approval-heading h2 { display: inline-flex; align-items: baseline; gap: 6px; margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -.02em; }
+.approval-heading h2 span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.approval-heading-note { color: var(--muted); font-size: 11px; }
+.approval-deck { position: relative; padding-bottom: 10px; }
+.deck-underlay { position: absolute; right: 8px; bottom: 0; left: 8px; height: 14px; border-radius: 0 0 13px 13px; background: #eceae5; }
+.approval-feature {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 132px;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 13px 14px 11px;
+  border: 0;
+  border-radius: 14px;
+  background: #f2f0ec;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.approval-feature:hover { background: #eeece7; }
+.approval-meta, .approval-detail-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+.urgent-mark { display: inline-flex; align-items: center; gap: 5px; color: #a63e32; font-weight: 650; }
+.urgent-mark i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #b64738; }
+.ordinary-mark { color: var(--muted); }
+.approval-time { color: var(--soft); font-variant-numeric: tabular-nums; }
+.approval-title { display: block; margin: 8px 0 3px; color: var(--ink); font-size: 16px; font-weight: 650; line-height: 1.4; letter-spacing: -.02em; }
+.approval-excerpt { display: block; color: #615e57; font-size: 12px; line-height: 1.55; }
+.approval-card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; color: var(--muted); font-size: 11px; }
+.approval-card-arrow { display: grid; width: 22px; height: 22px; place-items: center; color: #77736b; }
+.approval-card-arrow svg { width: 16px; height: 16px; }
+.next-approval-peek { display: flex; align-items: baseline; gap: 7px; overflow: hidden; padding: 8px 4px 1px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.next-approval-peek strong { overflow: hidden; color: #66635d; font-size: 11px; font-weight: 540; text-overflow: ellipsis; }
+.next-approval-peek span:last-child { flex: 0 0 auto; color: var(--soft); }
+.approval-boundary { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; color: #706e67; font-size: 11px; line-height: 1.5; }
+.approval-boundary svg { width: 14px; height: 14px; flex: 0 0 auto; margin-top: 1px; color: #807b70; }
+.approval-summary-link { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 4px 3px; border: 0; border-radius: 8px; background: transparent; color: #45433e; font-size: 13px; cursor: pointer; }
+.approval-summary-link:hover { background: #f2f0ec; }
+.approval-summary-link svg { width: 16px; height: 16px; color: var(--muted); }
+.user-turn { width: fit-content; max-width: calc(100% - 24px); margin: 16px 0 15px auto; padding: 9px 12px 10px; border-radius: 15px 15px 5px 15px; background: var(--wash); }
+.user-turn p { margin: 0; font-size: 13px; line-height: 1.55; }
+.publish-examples { margin: 0; }
+.publish-examples .work-heading { margin: 0 0 4px; font-size: 12px; }
+.publish-examples .task-hint { margin-top: 5px; }
+
+.approval-review, .approval-results { padding: 1px 0 10px; animation: arrive 180ms ease-out both; }
+.approval-review .back-link, .approval-results .back-link { margin-bottom: 13px; }
+.approval-detail-meta { margin: 0 0 8px; }
+.approval-count { margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; }
+.review-title { max-width: 100%; margin: 0 0 7px; font-size: 23px; font-weight: 680; line-height: 1.35; letter-spacing: -.04em; }
+.review-excerpt { margin: 0 0 17px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.review-copy { padding: 14px 0 10px; border-top: 1px solid #ece9e3; border-bottom: 1px solid #ece9e3; }
+.review-copy p { margin: 0 0 12px; color: #3d3b36; font-size: 15px; line-height: 1.8; letter-spacing: .005em; }
+.review-copy p:last-child { margin-bottom: 0; }
+.approval-only-note { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 15px; color: #625c50; }
+.approval-only-note > svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 1px; color: #847a68; }
+.approval-only-note p { display: flex; flex-direction: column; gap: 3px; margin: 0; font-size: 12px; line-height: 1.55; }
+.approval-only-note strong { color: #45423b; font-weight: 630; }
+.approval-only-note span { color: var(--muted); }
+.approval-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 15px; margin-top: 3px; }
+.return-form { margin: 13px 0 0; }
+.return-form label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 620; }
+.return-form textarea { display: block; width: 100%; min-height: 86px; resize: none; padding: 10px 11px; border: 1px solid #e7e4dd; border-radius: 12px; background: #fff; color: var(--ink); font-size: 13px; line-height: 1.6; }
+.return-form textarea:focus-visible { border-color: #d3cfc5; outline: 3px solid color-mix(in srgb, var(--focus) 65%, transparent); outline-offset: 2px; }
+.return-form textarea::placeholder { color: #9c9991; }
+.result-symbol { display: grid; width: 34px; height: 34px; margin: 12px 0 10px; place-items: center; border-radius: 50%; background: #e9f0e8; color: var(--green); }
+.result-symbol svg { width: 20px; height: 20px; }
+.approval-result-list { margin: 13px 0 10px; }
+.approval-result-row { padding: 12px 0; border-top: 1px solid #ece9e3; }
+.result-topline { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 11px; }
+.result-decision { display: inline-flex; align-items: center; gap: 4px; font-weight: 620; }
+.result-decision svg { width: 14px; height: 14px; }
+.result-decision.is-pass { color: var(--green); }
+.result-decision.is-return { color: #a63e32; }
+.approval-result-row > strong { display: block; color: var(--ink); font-size: 14px; font-weight: 620; line-height: 1.5; }
+.approval-result-row > p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+
+.composer textarea { resize: none; }
+@media (max-width: 350px) {
+  .thread-inner { padding-top: 9px; padding-bottom: 13px; }
+  .date-stamp { margin-bottom: 14px; }
+  .intro-copy p { line-height: 1.55; }
+  .approval-inbox { margin-bottom: 8px; }
+  .approval-heading { margin-bottom: 6px; }
+  .approval-feature { min-height: 120px; padding: 10px 11px 9px; }
+  .approval-title { margin-top: 6px; font-size: 15px; }
+  .approval-excerpt { font-size: 11px; }
+  .approval-card-bottom { padding-top: 6px; }
+  .next-approval-peek { padding-top: 6px; }
+  .approval-boundary { margin-top: 6px; }
+  .task-suggestion { min-height: 30px; margin-top: 6px; margin-bottom: 8px; gap: 5px; font-size: 11px; }
+  .user-turn { margin-top: 10px; margin-bottom: 10px; padding: 8px 10px; }
+  .publish-examples .sample-option { min-height: 66px; }
+  .publish-examples .sample-art { width: 52px; height: 48px; }
+  .publish-examples .sample-divider { margin-left: 61px; }
+  .publish-examples .task-hint { display: none; }
+  .composer { margin-right: 8px; margin-bottom: max(8px, env(safe-area-inset-bottom)); margin-left: 8px; padding: 9px 9px 8px; }
+  .composer-bottom { align-items: center; gap: 4px; }
+  .send-button { min-height: 34px; gap: 3px; padding: 0 7px; font-size: 11px; }
+  .send-button svg { width: 14px; height: 14px; }
+}
+
+.task-suggestion { display: flex; align-items: center; gap: 7px; width: fit-content; max-width: 100%; min-height: 34px; margin: 9px 0 12px; padding: 3px 5px; border: 0; border-radius: 8px; background: transparent; color: #494741; font-size: 12px; text-align: left; cursor: pointer; }
+.task-suggestion:hover { background: #f2f0ec; }
+.task-suggestion span { color: var(--muted); font-size: 11px; }
+.task-suggestion svg { width: 14px; height: 14px; flex: 0 0 auto; color: var(--muted); }
+
+@media (max-width: 350px) { .task-suggestion { min-height: 30px; margin-top: 6px; margin-bottom: 8px; gap: 5px; font-size: 11px; } }
+
+.topbar { gap: 8px; padding-right: 14px; padding-left: 14px; }
+.device-menu-trigger {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 36px;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #484741;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.device-menu-trigger:hover, .device-menu-trigger[aria-expanded="true"] { background: #f2f0ec; }
+.trigger-device-icon { display: grid; width: 19px; height: 19px; flex: 0 0 auto; place-items: center; }
+.trigger-device-icon svg { width: 19px; height: 19px; }
+.device-trigger-name { max-width: 86px; overflow: hidden; color: #4c4a44; font-size: 11px; font-weight: 560; text-overflow: ellipsis; }
+.trigger-status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--green); }
+.trigger-status-dot[hidden] { display: none; }
+.trigger-caret { width: 13px; height: 13px; flex: 0 0 auto; color: var(--muted); }
+.brand-lockup { gap: 6px; flex: 0 0 auto; font-size: 14px; }
+.brand-mark { width: 22px; height: 22px; }
+.brand-mark svg { width: 20px; height: 20px; }
+.offline-note { flex: 0 0 auto; font-size: 11px; }
+.device-menu-scrim[hidden], .device-menu-panel[hidden] { display: none !important; }
+.device-menu-scrim { position: absolute; z-index: 4; inset: 0; background: rgb(36 34 30 / 12%); }
+.device-menu-panel {
+  position: absolute;
+  z-index: 5;
+  top: 56px;
+  left: 12px;
+  width: min(322px, calc(100% - 24px));
+  max-height: calc(100% - 72px);
+  overflow: auto;
+  padding: 14px 13px 9px;
+  border: 1px solid #e6e3dc;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 12px 30px rgb(39 36 31 / 13%);
+  animation: arrive 140ms ease-out both;
+}
+.device-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 1px 1px 10px 3px; }
+.device-panel-heading h2 { margin: 0; color: var(--ink); font-size: 16px; font-weight: 650; letter-spacing: -.025em; }
+.device-panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.device-panel-close { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+.device-panel-close:hover { background: #f2f0ec; color: var(--ink); }
+.device-panel-close svg { width: 18px; height: 18px; }
+.device-list { display: flex; flex-direction: column; gap: 2px; }
+.device-option {
+  display: grid;
+  width: 100%;
+  min-height: 54px;
+  grid-template-columns: 22px minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.device-option:hover:not(:disabled) { background: #f5f3ef; }
+.device-option[aria-checked="true"] { background: #f2f0ec; }
+.device-option-icon { display: grid; width: 20px; height: 20px; place-items: center; color: #5b5953; }
+.device-option-icon svg { display: block; width: 19px; height: 19px; }
+.device-option-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.device-option-copy strong { overflow: hidden; color: var(--ink); font-size: 13px; font-weight: 570; text-overflow: ellipsis; white-space: nowrap; }
+.device-option-copy small { overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.device-option-state { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.device-option-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.device-option-state.is-online { color: var(--green); }
+.device-option-state.is-offline-state { color: #77756f; }
+.device-option-check { display: grid; width: 18px; height: 18px; place-items: center; color: var(--green); }
+.device-option-check svg { display: none; width: 17px; height: 17px; }
+.device-option[aria-checked="true"] .device-option-check svg { display: block; }
+.device-option.is-offline { margin-top: 3px; border-top: 1px solid #eae7e1; border-radius: 0 0 10px 10px; padding-top: 10px; cursor: not-allowed; opacity: 1; }
+.device-option.is-offline .device-option-copy strong, .device-option.is-offline .device-option-copy small, .device-option.is-offline .device-option-state { color: var(--muted); }
+.device-option.is-offline .device-option-icon { color: #8a8881; }
+.device-panel-footer { display: flex; justify-content: flex-end; margin-top: 7px; padding-top: 7px; border-top: 1px solid #ece9e3; }
+.device-panel-footer button { display: inline-flex; min-height: 34px; align-items: center; gap: 5px; padding: 3px 5px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+.device-panel-footer button:hover { background: #f2f0ec; color: var(--ink); }
+.device-panel-footer button svg { width: 14px; height: 14px; }
+
+@media (max-width: 350px) {
+  .topbar { gap: 3px; padding-right: 10px; padding-left: 10px; }
+  .device-menu-trigger { gap: 3px; padding-right: 4px; padding-left: 4px; }
+  .device-trigger-name { max-width: 78px; font-size: 10px; }
+  .brand-lockup { gap: 4px; font-size: 13px; }
+  .brand-mark { width: 19px; height: 19px; }
+  .brand-mark svg { width: 18px; height: 18px; }
+  .offline-note { gap: 4px; font-size: 10px; }
+  .device-menu-panel { top: 52px; left: 8px; width: calc(100% - 16px); padding: 12px 10px 8px; }
+  .device-option { grid-template-columns: 20px minmax(0, 1fr) auto 16px; gap: 6px; min-height: 52px; padding: 6px 6px; }
+}
+
+</style>
+  
+  
+</head>
+<body>
+  <main class="app-frame" aria-label="We Media 移动端离线演示">
+    <header class="topbar">
+      <button class="device-menu-trigger" id="deviceMenuTrigger" type="button" aria-label="选择设备，当前自动选择" aria-haspopup="dialog" aria-expanded="false" aria-controls="deviceMenuPanel">
+        <span class="trigger-device-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" focusable="false"><rect x="2.5" y="3.5" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 17h6m-3-3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span class="device-trigger-name" id="selectedDeviceLabel">自动选择</span>
+        <span class="trigger-status-dot" id="selectedDeviceDot" aria-hidden="true" hidden></span>
+        <svg class="trigger-caret" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 6 3.5 3.5L11.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" focusable="false"><path d="M4.2 7.1 8 17.5l4-9.7 4 9.7 3.8-10.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>We Media</span>
+      </div>
+      <span class="offline-note"><i aria-hidden="true"></i>离线演示</span>
+    </header>
+
+    <div class="device-menu-scrim" id="deviceMenuScrim" hidden></div>
+    <section class="device-menu-panel" id="deviceMenuPanel" role="dialog" aria-modal="true" aria-labelledby="deviceMenuTitle" hidden>
+      <div class="device-panel-heading">
+        <div><h2 id="deviceMenuTitle">选择设备</h2><p>设备状态为模拟，不连接真实设备</p></div>
+        <button class="device-panel-close" id="deviceMenuClose" type="button" aria-label="关闭设备选择">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="device-list" id="deviceList" role="radiogroup" aria-label="可用设备">
+        <button class="device-option" type="button" role="radio" data-preference="auto" aria-checked="true" tabindex="0">
+          <span class="device-option-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M3 6.5h5.2l1.5 1.8H17v7H3Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 6.5V5h5l1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="device-option-copy"><strong>自动选择</strong><small>根据内容分配设备</small></span>
+          <span class="device-option-state auto-state">自动</span>
+          <span class="device-option-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="device-option" type="button" role="radio" data-preference="mac" aria-checked="false" tabindex="-1">
+          <span class="device-option-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 17h6m-3-3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="device-option-copy"><strong>Mac Studio</strong><small>桌面设备</small></span>
+          <span class="device-option-state is-online"><i aria-hidden="true"></i>在线</span>
+          <span class="device-option-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="device-option" type="button" role="radio" data-preference="phone" aria-checked="false" tabindex="-1">
+          <span class="device-option-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="5.2" y="2.5" width="9.6" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 5h3m-2.3 9.7h1.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></span>
+          <span class="device-option-copy"><strong>荣耀手机（本机）</strong><small>当前手机</small></span>
+          <span class="device-option-state is-online"><i aria-hidden="true"></i>在线</span>
+          <span class="device-option-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="device-option is-offline" type="button" disabled aria-disabled="true">
+          <span class="device-option-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 17h6m-3-3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="device-option-copy"><strong>Mac mini</strong><small>暂不可用</small></span>
+          <span class="device-option-state is-offline-state"><i aria-hidden="true"></i>离线</span>
+          <span class="device-option-check" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="device-panel-footer">
+        <button type="button" id="showRecoveryDemo">体验掉线恢复<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </section>
+
+    <section class="conversation" aria-label="We Media Bot 对话">
+      <div class="thread" id="thread" role="log" aria-live="polite" aria-relevant="additions text">
+        <div class="thread-inner">
+          <div class="date-stamp"><span>今天</span><span class="stamp-dot" aria-hidden="true"></span><span>We Media Bot</span></div>
+          <div class="bot-intro">
+            <div class="bot-avatar" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false"><path d="M4 9.5 9.1 23c.5 1.4 2.3 1.5 2.9 0l4-8.4 4 8.4c.6 1.4 2.4 1.4 2.9 0L28 9.5h-4.6l-3 8.4-2.3-5.4c-.8-1.6-2.8-1.6-3.5 0l-2.3 5.4-3-8.4Z" fill="currentColor"/></svg>
+            </div>
+            <div class="intro-copy">
+              <div class="intro-meta"><strong>We Media Bot</strong><span>只在你确认后发布</span></div>
+              <p>把任务交给我，我来安排合适的设备。先看看这份周末灵感。</p>
+            </div>
+          </div>
+
+          <div class="work-area" id="workArea" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <form class="composer" id="composer">
+        <label class="sr-only" for="draft">补充或修改任务</label>
+        <textarea id="draft" rows="1" spellcheck="false" placeholder="告诉 We Media Bot 你想做什么"></textarea>
+        <div class="composer-bottom">
+          <button class="send-button" type="submit" aria-label="发送任务">
+            <span>发送</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+<script>
+/* We Media mobile route preview. Pure local example, no device/transport methods. */
+(function(root) {
+  'use strict';
+  const GATES = ['平台规范','公式显示','内部备注','过度标注'];
+  const issued = new WeakSet();
+  function seal(value) { issued.add(value); return Object.freeze(value); }
+  let nextId=1;
+  function plan(opts={}) {
+    if (!opts || typeof opts!=='object') throw new TypeError('invalid input');
+    const {kind='article', preference='auto', macOnline=true, phoneReady=true,
+           gatesPass=true, text='', revision=1}=opts;
+    if (!['article','video'].includes(kind) || !['auto','mac','phone'].includes(preference)
+      || typeof text!=='string' || !Number.isSafeInteger(revision) || revision<1
+      || [macOnline,phoneReady,gatesPass].some(v=>typeof v!=='boolean')) throw new TypeError('invalid plan');
+    const article=kind==='article', supported=article?'mac':'phone';
+    const route=preference==='auto'?supported:preference;
+    const reason=article?'公众号图文已在 Mac Studio 排好版':'原片和配乐都在这部手机上';
+    const gates=Object.freeze((article?GATES:[]).map((name,i)=>Object.freeze({name,pass:gatesPass||i!==2})));
+    let block='';
+    if (article && !gatesPass) block='正文还有内部备注，修改后请重新检查';
+    else if (route!==supported) block=article?'这篇图文需在 Mac Studio 上完成排版与校验':'需要这部手机上的原片和配乐';
+    else if (route==='mac'&&!macOnline) block='Mac Studio 离线，连接后再继续';
+    else if (route==='phone'&&!phoneReady) block='这部手机暂时无法打开发布页，请检查应用与账号';
+    return seal({kind,preference,macOnline,phoneReady,gatesPass,text,revision,route,
+      status:block?'blocked':'review',reason,block,gates,target:article?'微信公众号':'抖音',
+      id:'WM-'+String(nextId++).padStart(3,'0'),receipt:''});
+  }
+  function step(current, event) {
+    if (!issued.has(current)) return current;
+    const {route,status}=current;
+    let next=status, receipt='';
+    if (status==='review'&&event==='confirm') {
+      next=route==='mac'?'awaiting_scan':'awaiting_phone';
+      receipt=route==='mac'?'已到管理员扫码确认页，尚未发表':'已交给手机发布页，尚未发布';
+    } else if (status==='awaiting_phone'||status==='awaiting_scan') {
+      if (event==='disconnect') {
+        next='unknown'; receipt='连接中断，需核实原任务的发布结果';
+      } else if (event==='complete') {
+        next='completed'; receipt=route==='mac'?'模拟回执 · 公众号已发表':'模拟回执 · 短视频已发布';
+      }
+    } else if (status==='unknown'&&event==='reconcile') {
+      next='completed'; receipt='模拟回执 · 已查到原任务发布成功';
+    }
+    if (next===status) return current;
+    return seal({...current,status:next,receipt});
+  }
+  root.WeMediaDemo=Object.freeze({plan,step});
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const router = window.WeMediaDemo;
+  const thread = document.getElementById('thread');
+  const workArea = document.getElementById('workArea');
+  const draft = document.getElementById('draft');
+  const form = document.getElementById('composer');
+  const deviceTrigger = document.getElementById('deviceMenuTrigger');
+  const devicePanel = document.getElementById('deviceMenuPanel');
+  const deviceScrim = document.getElementById('deviceMenuScrim');
+  const deviceList = document.getElementById('deviceList');
+  const deviceClose = document.getElementById('deviceMenuClose');
+  const selectedDeviceLabel = document.getElementById('selectedDeviceLabel');
+  const selectedDeviceDot = document.getElementById('selectedDeviceDot');
+  const deviceOptions = [...deviceList.querySelectorAll('[data-preference]')];
+  const toast = document.getElementById('toast');
+  const sampleTask = '周末沿江骑行，准备一篇公众号长文和一条手机短视频。';
+  const state = {
+    preference: 'auto', text: sampleTask, revision: 1,
+    kind: null, plan: null, status: null, view: 'home', lastSubmittedTask: '',
+    approvalIndex: 0, approvalResults: [], rejecting: false
+  };
+  let toastTimer;
+
+  const approvals = [
+    {
+      channel: '公众号长文', urgency: '紧急',
+      title: '沿江慢骑，去风里找回周末',
+      excerpt: '一条不赶时间的河岸路线，和骑车时刚好吹来的风。',
+      body: [
+        '周六早晨，我们沿江骑过老码头。风从水面吹来，城市也慢了下来。',
+        '经过梧桐、咖啡馆和小桥，不必赶路。停下来看看江面，周末就开始了。',
+        '滨江绿道 → 老码头 → 杨树浦桥，全程约 12 公里。'
+      ],
+      time: '今天 16:40'
+    },
+    {
+      channel: '短视频文案', urgency: '',
+      title: '骑过江风的 30 秒',
+      excerpt: '手机原片剪成竖屏短片，留住江边的光和风声。',
+      body: [
+        '镜头：00:00—00:05 河面晨光与车轮起步；00:05—00:20 沿江树影；00:20—00:30 收在开阔水面。',
+        '发布文案：周末沿江骑行，把风声和好心情一起带回来。',
+        '素材：手机原片与本地配乐。此页只审文案，不读取相册或文件。'
+      ],
+      time: '今天 17:05'
+    }
+  ];
+
+  const icons = {
+    arrow: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    check: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    studio: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.2 6.2h5.6M7.2 9.4h5.6M7.2 12.6h3.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    phone: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.1" y="2.5" width="9.8" height="15" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 5h3M9.4 14.8h1.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    alert: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 6.1v4.6m0 3.2h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    receipt: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.5h10v13l-2.5-1.7L10 16.5l-2.5-1.7L5 16.5v-13Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 7h5m-5 3h5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    shield: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.7 16 5v4.2c0 3.7-2.3 6.2-6 8.1-3.7-1.9-6-4.4-6-8.1V5l6-2.3Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m7.2 9.9 1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  const riverArtwork = `<svg viewBox="0 0 320 180" role="img" aria-label="周末沿江骑行的原创插画" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f1b7a2"/><stop offset="1" stop-color="#f5d8bc"/></linearGradient><clipPath id="frame"><rect width="320" height="180" rx="12"/></clipPath></defs>
+    <g clip-path="url(#frame)"><path fill="url(#sky)" d="M0 0h320v180H0z"/><circle cx="231" cy="52" r="25" fill="#e47b5d" opacity=".92"/><path fill="#7c7774" d="M0 93 36 83l20 8 20-24 15 20 18-13 24 20 18-21 21 18 23-13 18 17 18-25 23 20 24-11 22 13v29H0Z"/><path fill="#4d615e" d="m0 91 37-8 20 10 17-14 21 18 20-11 23 13 19-19 24 16 21-12 20 15 18-19 23 17 20-6 17 10v27H0Z"/><path fill="#6c9e9a" d="M0 121c45-9 81 6 124-1 47-8 83-5 126 3 26 5 46 5 70 1v56H0Z"/><path fill="#95b8ac" d="M0 141c42-7 78 5 118 0s89-5 124 2c26 5 50 4 78-2v39H0Z"/><path d="M0 151c60-10 98 8 151 0s91-4 169 2" fill="none" stroke="#d5d9cb" stroke-width="2" opacity=".7"/><path fill="#f1d8ba" d="M0 153c43-6 76-3 105 1 44 6 82 3 119-1 37-4 67-4 96 1v26H0Z"/><path fill="#c95743" d="M0 165c43-10 79-7 116-1 29 5 52 7 82 1 36-8 76-9 122-2v17H0Z"/><path d="M11 153h69m31 0h62m28 0h108" stroke="#f5e9d8" stroke-width="1.3" opacity=".65"/><g fill="none" stroke="#292b29" stroke-width="3"><circle cx="109" cy="143" r="13"/><circle cx="147" cy="143" r="13"/><path d="m109 143 15-19 10 19h-25l13-19h11l14 19m-23-19-5-5m-1 5h9" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M126 124h-8" stroke="#292b29" stroke-width="3" stroke-linecap="round"/><path d="M203 111v37m-5-27h10" stroke="#f5e7d8" stroke-width="2" opacity=".75"/><circle cx="203" cy="108" r="3" fill="#e47b5d"/></g>
+  </svg>`;
+  const videoArtwork = `<svg viewBox="0 0 320 180" role="img" aria-label="手机原片与本地配乐示意图" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" rx="12" fill="#e9e5dd"/><path d="M0 0h320v110c-39-7-63 3-97 0-46-5-75 6-115 2-39-4-66-9-108 0V0Z" fill="#edd0b8"/><circle cx="238" cy="48" r="21" fill="#d58163"/><path d="m0 108 52-24 33 18 32-29 40 35 34-19 45 22 41-28 43 24v73H0Z" fill="#536c63"/><path d="M0 128c56-14 84 8 133 0s97-12 187 4v48H0Z" fill="#76a19a"/><path d="M0 158c45-7 74-1 104 5 42 8 72-3 102-7 37-5 69 4 114 0v24H0Z" fill="#b85243"/><rect x="139" y="49" width="42" height="69" rx="8" fill="#fbfaf8" opacity=".95"/><rect x="144" y="55" width="32" height="52" rx="4" fill="#495c57"/><path d="m151 92 7-10 6 6 6-9 6 11v17h-25Z" fill="#d59b72"/><circle cx="160" cy="113" r="2" fill="#6e6c66"/><circle cx="160" cy="79" r="8" fill="#fff" opacity=".82"/><path d="m158 75 6 4-6 4Z" fill="#4c5c53"/></svg>`;
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+
+  function updateDeviceSelection() {
+    const labels = { auto: '自动选择', mac: 'Mac Studio', phone: '荣耀手机' };
+    selectedDeviceLabel.textContent = labels[state.preference];
+    selectedDeviceDot.hidden = state.preference === 'auto';
+    deviceTrigger.setAttribute('aria-label', `选择设备，当前${labels[state.preference]}，状态为本地模拟`);
+    deviceOptions.forEach((button) => {
+      const selected = button.dataset.preference === state.preference;
+      button.setAttribute('aria-checked', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+  }
+
+  function setDevicePanel(open, restoreFocus = true) {
+    devicePanel.hidden = !open;
+    deviceScrim.hidden = !open;
+    deviceTrigger.setAttribute('aria-expanded', String(open));
+    if (open) {
+      requestAnimationFrame(() => deviceOptions.find((button) => button.getAttribute('aria-checked') === 'true')?.focus());
+    } else if (restoreFocus) {
+      deviceTrigger.focus({ preventScroll: true });
+    }
+  }
+
+  function chooseDevice(preference, closePanel = true) {
+    state.preference = preference;
+    updateDeviceSelection();
+    if (closePanel) setDevicePanel(false);
+    if (state.view === 'home') renderHome(false);
+    else if (state.view === 'publish' && state.kind) openSample(state.kind);
+  }
+
+  function openRecoveryDemo() {
+    setDevicePanel(false, false);
+    const pending = router.step(router.step(router.plan({
+      kind: 'article', preference: 'auto', macOnline: true, phoneReady: true,
+      gatesPass: true, text: state.text, revision: state.revision
+    }), 'confirm'), 'disconnect');
+    state.kind = 'article'; state.plan = pending; state.status = pending.status; state.view = 'publish';
+    renderRoute(); scrollToWork();
+  }
+
+  function setComposerVisible(visible) {
+    form.hidden = !visible;
+    form.setAttribute('aria-hidden', String(!visible));
+  }
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
+  }
+
+  function scrollToWork() {
+    requestAnimationFrame(() => {
+      const content = thread.getBoundingClientRect();
+      const target = workArea.getBoundingClientRect();
+      const bottomGap = content.bottom - target.bottom;
+      if (bottomGap < 10) {
+        const max = Math.max(0, thread.scrollHeight - thread.clientHeight);
+        thread.scrollTop = Math.min(max, thread.scrollTop + 10 - bottomGap);
+      }
+    });
+  }
+
+  function focusTitle() {
+    requestAnimationFrame(() => workArea.querySelector('[data-focus-title]')?.focus({ preventScroll: true }));
+  }
+
+  function makePlan(kind) {
+    if (!router || typeof router.plan !== 'function') {
+      workArea.innerHTML = '<p class="block-message">离线路由脚本暂未加载，请重新打开本地预览。</p>';
+      return null;
+    }
+    return router.plan({ kind, preference: state.preference, macOnline: true, phoneReady: true, gatesPass: true, text: state.text, revision: state.revision });
+  }
+
+  function taskBubble() {
+    return `<div class="user-turn"><span class="turn-label">你的任务</span><p>${escapeHtml(state.text)}</p></div>`;
+  }
+
+  function assignment(plan) {
+    const device = plan.route === 'mac' ? 'Mac Studio' : '这部手机';
+    const icon = plan.route === 'mac' ? icons.studio : icons.phone;
+    return `<div class="route-assignment">${icon}<span><strong>${device}</strong> · ${escapeHtml(plan.target)}</span></div>`;
+  }
+
+  function gateRows(plan) {
+    if (!Array.isArray(plan.gates) || plan.gates.length === 0) return '';
+    return `<div class="gates" aria-label="发布前四项检查">${plan.gates.map((gate) => `<div class="gate-row"><span class="gate-check">${gate.pass ? icons.check : icons.alert}</span><span>${escapeHtml(gate.name)}${gate.pass ? ' · 通过' : ' · 未通过'}</span></div>`).join('')}</div>`;
+  }
+
+  function sampleMarkup(kind, plan, artwork, category, title, meta) {
+    const blocked = plan?.status === 'blocked';
+    return `<button class="sample-option${blocked ? ' is-blocked' : ''}" type="button" data-kind="${kind}">
+      <span class="sample-art">${artwork}</span>
+      <span class="sample-copy"><span class="sample-kind">${category}</span><span class="sample-title">${title}</span><span class="sample-route">${blocked ? escapeHtml(plan.block || '当前设备不支持此路径') : meta}</span></span>
+      <span class="sample-arrow">${icons.arrow}</span>
+    </button>`;
+  }
+
+  function renderHome(shouldScroll = false) {
+    setComposerVisible(true);
+    state.view = 'home';
+    state.kind = null; state.plan = null; state.status = null; state.rejecting = false;
+    const article = makePlan('article');
+    const video = makePlan('video');
+    const completed = state.approvalResults.length;
+    const urgent = approvals[completed] || approvals[approvals.length - 1];
+    const nextPending = approvals[completed + 1];
+    const approvalLabel = completed === approvals.length ? '审批记录' : '待我审批';
+    const approvalNumber = completed === approvals.length ? '已完成' : String(approvals.length - completed);
+    const statusLabel = completed === approvals.length
+      ? `已处理 ${state.approvalResults.filter(x => x.decision === '通过').length} 篇，通过记录可回看`
+      : (urgent.urgency ? '紧急优先' : `下一篇 · ${completed + 1} / ${approvals.length}`);
+    workArea.innerHTML = `<section class="approval-inbox" aria-label="待我审批任务">
+      <div class="approval-heading"><h2>${approvalLabel}<span>${approvalNumber}</span></h2><span class="approval-heading-note">${statusLabel}</span></div>
+      ${completed === approvals.length
+        ? `<button class="approval-summary-link" type="button" data-approval-summary>查看本次审批回读${icons.arrow}</button>`
+        : `<div class="approval-deck"><span class="deck-underlay" aria-hidden="true"></span><button class="approval-feature" type="button" data-approval-open aria-label="审阅待审批稿件：${escapeHtml(urgent.title)}">
+            <span class="approval-meta">${urgent.urgency ? `<span class="urgent-mark"><i aria-hidden="true"></i>${urgent.urgency}</span>` : '<span class="ordinary-mark">待审批</span>'}<span>${urgent.channel}</span><span class="approval-time">${urgent.time}</span></span>
+            <span class="approval-title">${urgent.title}</span><span class="approval-excerpt">${urgent.excerpt}</span>
+            <span class="approval-card-bottom"><span>审阅正文 · ${completed + 1} / ${approvals.length}</span><span class="approval-card-arrow">${icons.arrow}</span></span>
+          </button></div>
+          ${nextPending ? `<div class="next-approval-peek"><span>下一篇</span><strong>${nextPending.title}</strong><span>${nextPending.channel}</span></div>` : ''}`}
+      <p class="approval-boundary">${icons.shield}<span>只审核稿件，发表需另行确认。</span></p>
+    </section>
+    ${state.lastSubmittedTask ? taskBubble() : ''}
+    <button class="task-suggestion" type="button" data-task-suggestion><span>任务示例</span>周末沿江骑行 · 两份发布样稿${icons.arrow}</button>
+    <section class="publish-examples" aria-label="离线发布流程体验">
+      <h2 class="work-heading">发布流程体验</h2>
+      <div class="sample-list">
+        ${sampleMarkup('article', article, riverArtwork, '公众号长文', '沿江慢骑，去风里找回周末', 'Mac Studio · 微信公众号')}
+        <div class="sample-divider" aria-hidden="true"></div>
+        ${sampleMarkup('video', video, videoArtwork, '手机短视频', '骑过江风的 30 秒', '手机原片 + 本地配乐 · 这部手机')}
+      </div>
+      <p class="task-hint">两份离线样稿。公开前会停下来等你确认。</p>
+    </section>`;
+    workArea.querySelector('[data-task-suggestion]')?.addEventListener('click', () => {
+      draft.value = sampleTask; draft.dispatchEvent(new Event('input', { bubbles: true })); draft.focus();
+    });
+    workArea.querySelector('[data-approval-open]')?.addEventListener('click', openApproval);
+    workArea.querySelector('[data-approval-summary]')?.addEventListener('click', renderApprovalSummary);
+    workArea.querySelectorAll('[data-kind]').forEach((button) => button.addEventListener('click', () => openSample(button.dataset.kind)));
+    if (shouldScroll) scrollToWork();
+  }
+
+  function openApproval() {
+    state.view = 'approval';
+    state.approvalIndex = Math.min(state.approvalResults.length, approvals.length - 1);
+    state.rejecting = false;
+    renderApproval();
+    scrollToWork();
+    focusTitle();
+  }
+
+  function renderApproval() {
+    setComposerVisible(false);
+    const item = approvals[state.approvalIndex];
+    if (!item) return renderApprovalSummary();
+    state.view = 'approval';
+    const urgent = item.urgency ? `<span class="urgent-mark"><i aria-hidden="true"></i>${item.urgency}</span>` : '<span class="ordinary-mark">待审批</span>';
+    const rejectionForm = state.rejecting ? `<form class="return-form" id="returnForm">
+        <label for="returnReason">退回修改原因</label>
+        <textarea id="returnReason" rows="3" minlength="3" required placeholder="写清需要修改的部分，方便下一轮处理"></textarea>
+        <p class="inline-note" id="returnHint">提交后会自动打开下一篇。审核意见不会触发发布。</p>
+        <div class="route-actions"><button class="primary-action" type="submit">提交退回意见${icons.arrow}</button><button class="secondary-text" type="button" data-approval-cancel>返回稿件</button></div>
+      </form>` : '';
+    workArea.innerHTML = `<article class="approval-review" aria-label="审批稿件 ${state.approvalIndex + 1} / ${approvals.length}">
+      <button class="back-link" type="button" data-approval-back>${icons.back}待我审批</button>
+      <div class="approval-detail-meta">${urgent}<span>${item.channel}</span><span class="approval-time">${item.time}</span><span class="approval-count">${state.approvalIndex + 1} / ${approvals.length}</span></div>
+      <h2 class="review-title" tabindex="-1" data-focus-title>${item.title}</h2>
+      <p class="review-excerpt">${item.excerpt}</p>
+      <div class="review-copy">${item.body.map(p => `<p>${escapeHtml(p)}</p>`).join('')}</div>
+      <div class="approval-only-note">${icons.shield}<p><strong>只审核稿件</strong><span>发表需另行进入发布流程，并由你再次确认。</span></p></div>
+      ${state.rejecting ? rejectionForm : `<div class="approval-review-actions"><button class="primary-action" type="button" data-approval-pass>通过并看下一篇${icons.arrow}</button><button class="secondary-text" type="button" data-approval-reject>退回修改</button></div>`}
+    </article>`;
+    workArea.querySelector('[data-approval-back]')?.addEventListener('click', () => renderHome(true));
+    workArea.querySelector('[data-approval-pass]')?.addEventListener('click', () => recordApproval('通过', ''));
+    workArea.querySelector('[data-approval-reject]')?.addEventListener('click', () => {
+      state.rejecting = true; renderApproval(); scrollToWork(); requestAnimationFrame(() => workArea.querySelector('#returnReason')?.focus({ preventScroll: true }));
+    });
+    workArea.querySelector('[data-approval-cancel]')?.addEventListener('click', () => { state.rejecting = false; renderApproval(); focusTitle(); });
+    workArea.querySelector('#returnForm')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const reason = workArea.querySelector('#returnReason').value.trim();
+      if (reason.length < 3) { showToast('请写下具体的修改意见。'); workArea.querySelector('#returnReason').focus(); return; }
+      recordApproval('退回', reason);
+    });
+  }
+
+  function recordApproval(decision, reason) {
+    state.approvalResults.push({ item: approvals[state.approvalIndex], decision, reason });
+    state.approvalIndex += 1;
+    state.rejecting = false;
+    if (state.approvalIndex < approvals.length) {
+      renderApproval();
+      scrollToWork();
+      focusTitle();
+
+    } else {
+      renderApprovalSummary();
+      scrollToWork();
+      focusTitle();
+
+    }
+  }
+
+  function renderApprovalSummary() {
+    setComposerVisible(false);
+    state.view = 'approval-summary';
+    const rows = state.approvalResults.map((result) => `<div class="approval-result-row">
+      <div class="result-topline"><span class="result-decision ${result.decision === '通过' ? 'is-pass' : 'is-return'}">${result.decision === '通过' ? icons.check : icons.alert}${result.decision}</span><span>${result.item.channel}</span></div>
+      <strong>${result.item.title}</strong>${result.reason ? `<p>退回意见：${escapeHtml(result.reason)}</p>` : '<p>已通过内容审核，发表仍需单独确认。</p>'}
+    </div>`).join('');
+    workArea.innerHTML = `<section class="approval-results">
+      <button class="back-link" type="button" data-approval-back>${icons.back}待我审批</button>
+      <div class="result-symbol" aria-hidden="true">${icons.check}</div>
+      <h2 class="review-title" tabindex="-1" data-focus-title>审批已完成</h2>
+      <p class="review-excerpt">已逐篇处理，审核意见已回读。</p>
+      <div class="approval-result-list">${rows}</div>
+      <p class="approval-boundary">${icons.shield}<span>本页仅记录审核结果，不会触发发布。</span></p>
+      <div class="route-actions"><button class="primary-action" type="button" data-home>回到任务对话${icons.arrow}</button></div>
+    </section>`;
+    workArea.querySelector('[data-approval-back]')?.addEventListener('click', () => renderHome(true));
+    workArea.querySelector('[data-home]')?.addEventListener('click', () => renderHome(true));
+  }
+
+  function openSample(kind) {
+    const plan = makePlan(kind);
+    if (!plan) return;
+    state.view = 'publish'; state.kind = kind; state.plan = plan; state.status = plan.status;
+    renderRoute(); scrollToWork();
+  }
+
+  function previewContent(plan) {
+    if (plan.kind === 'article') {
+      return `<div class="article-preview"><span class="sample-art">${riverArtwork}</span><div><h3>沿江慢骑，去风里找回周末</h3><p>一条不赶时间的河岸路线，和骑车时刚好吹来的风。</p></div></div>
+      <p class="article-body">把车速放慢一点，城市就会露出平时错过的样子。沿着江边骑行，经过旧码头、树荫和一段开阔的水面，刚好够我们把周末还给自己。</p>`;
+    }
+    return `<div class="article-preview"><span class="sample-art">${videoArtwork}</span><div><h3>骑过江风的 30 秒</h3><p>手机原片剪成竖屏短片，保留现场风声。</p></div></div>
+      <div class="video-source"><span class="video-source-icon">${icons.phone}</span><span><strong>素材已选 · 本机演示</strong><span>相机原片 00:32　·　本地配乐 00:30</span></span></div>
+      <p class="article-body">开场是车轮掠过江堤，音乐从桥下渐入。所有素材只在本机预览，不读取真实相册或文件。</p>`;
+  }
+
+  function statusPanel(plan) {
+    const status = state.status || plan.status;
+    if (status === 'blocked') return `<div class="block-message" role="alert">${escapeHtml(plan.block || '当前设备无法处理这份样稿。')} 请改用“自动”或切换到适合的设备。</div>`;
+    if (status === 'review') return `<div class="status-panel"><h3 class="status-heading"><span class="status-symbol">${icons.check}</span>${plan.kind === 'article' ? '四项检查已通过' : '手机素材已就绪'}</h3><p class="status-copy">${plan.kind === 'article' ? '平台规范、公式显示、内部备注、过度标注均通过。' : '原片与本地配乐已配好，发布动作会交给你本人。'}</p></div>`;
+    if (status === 'awaiting_scan') return `<div class="status-panel"><h3 class="status-heading"><span class="status-symbol">${icons.studio}</span>等待本人扫码确认</h3><p class="status-copy">已交给 Mac Studio 打开微信正式发表流程。请本人在微信完成管理员确认；此离线页面不会显示或读取二维码。</p><p class="status-quiet">发表前最后一步由你完成</p></div>`;
+    if (status === 'awaiting_phone') return `<div class="status-panel"><h3 class="status-heading"><span class="status-symbol">${icons.phone}</span>手机发布页已打开</h3><p class="status-copy">请在手机发布页检查短片并由你本人完成发布。We Media Bot 不会替你按下最终发布。</p><p class="status-quiet">视频素材仅作为本地样稿展示</p></div>`;
+    if (status === 'unknown') return `<div class="status-panel"><h3 class="status-heading"><span class="status-symbol">${icons.alert}</span>结果待核实</h3><p class="status-copy">连接中断，当前没有收到回执。请先核对这次任务；为了避免重复发布，暂不提供再次提交。</p></div>`;
+    if (status === 'completed') return `<div class="status-panel"><h3 class="status-heading"><span class="status-symbol">${icons.check}</span>已取得人工确认回执</h3><p class="status-copy">${escapeHtml(plan.receipt || '演示已完成。')} 这是离线模拟结果，没有向任何平台提交内容。</p><div class="receipt-line">任务编号 <strong>${escapeHtml(plan.id)}</strong></div><div class="receipt-line">本次样稿 <strong>${plan.kind === 'article' ? '公众号长文' : '手机短视频'}</strong></div></div>`;
+    return '';
+  }
+
+  function actionButtons(plan) {
+    const status = state.status || plan.status;
+    if (status === 'blocked') return '<button class="secondary-text" type="button" data-action="back">返回选择设备</button>';
+    if (status === 'review') return `<button class="primary-action" type="button" data-action="confirm">${plan.kind === 'article' ? '进入微信确认' : '打开手机发布页'}${icons.arrow}</button><button class="secondary-text" type="button" data-action="back">看另一份样稿</button>`;
+    if (status === 'awaiting_scan') return `<button class="primary-action" type="button" data-action="complete">模拟本人已扫码确认${icons.check}</button><button class="secondary-text" type="button" data-action="disconnect">体验回执延迟</button><p class="inline-note">继续只会记录你已确认的模拟回执。</p>`;
+    if (status === 'awaiting_phone') return `<button class="primary-action" type="button" data-action="complete">模拟本人已在手机完成发布${icons.check}</button><button class="secondary-text" type="button" data-action="disconnect">体验回执延迟</button><p class="inline-note">本机不会自动点击发布，也不访问真实应用。</p>`;
+    if (status === 'unknown') return `<button class="primary-action" type="button" data-action="reconcile">核对这次回执${icons.receipt}</button><p class="inline-note">核对完成后会复用原任务编号，不会再次提交。</p>`;
+    if (status === 'completed') return `<button class="primary-action" type="button" data-action="another">体验另一份样稿${icons.arrow}</button><p class="inline-note">回执已归档到本次离线演示。</p>`;
+    return '';
+  }
+
+  function renderRoute() {
+    setComposerVisible(true);
+    const plan = state.plan;
+    if (!plan) return renderHome();
+    const label = plan.kind === 'article' ? '公众号长文' : '手机短视频';
+    workArea.innerHTML = `<article class="route-view" aria-label="${label}发布样稿">
+      <button class="back-link" type="button" data-action="back">${icons.back}任务与审批</button>
+      ${taskBubble()}
+      <h2 class="route-title" tabindex="-1" data-focus-title>${label}</h2>
+      <p class="route-subtitle">${escapeHtml(plan.reason || '根据内容为你选择合适的处理设备。')}</p>
+      ${previewContent(plan)}${assignment(plan)}${gateRows(plan)}${statusPanel(plan)}
+      <div class="route-actions">${actionButtons(plan)}</div>
+    </article>`;
+    workArea.querySelectorAll('[data-action]').forEach((button) => button.addEventListener('click', () => handleAction(button.dataset.action)));
+  }
+
+  function handleAction(action) {
+    if (action === 'back' || action === 'another') { renderHome(true); return; }
+    if (!router || typeof router.step !== 'function' || !state.plan) return;
+    const transition = { confirm: 'confirm', complete: 'complete', disconnect: 'disconnect', reconcile: 'reconcile' }[action];
+    if (!transition) return;
+    state.plan = router.step(state.plan, transition); state.status = state.plan.status;
+    renderRoute(); scrollToWork(); focusTitle();
+  }
+
+  deviceTrigger.addEventListener('click', () => setDevicePanel(devicePanel.hidden));
+  deviceClose.addEventListener('click', () => setDevicePanel(false));
+  deviceScrim.addEventListener('click', () => setDevicePanel(false));
+  deviceOptions.forEach((button) => button.addEventListener('click', () => chooseDevice(button.dataset.preference)));
+  document.getElementById('showRecoveryDemo').addEventListener('click', openRecoveryDemo);
+  deviceList.addEventListener('keydown', (event) => {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(event.key)) return;
+    event.preventDefault();
+    const available = deviceOptions.filter((button) => !button.disabled);
+    const index = available.indexOf(document.activeElement);
+    const delta = event.key === 'ArrowDown' || event.key === 'ArrowRight' ? 1 : -1;
+    const next = available[(index + delta + available.length) % available.length];
+    chooseDevice(next.dataset.preference, false);
+    next.focus();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (devicePanel.hidden) return;
+    if (event.key === 'Escape') { event.preventDefault(); setDevicePanel(false); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...devicePanel.querySelectorAll('button:not(:disabled)')];
+    const first = focusable[0], last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = draft.value.trim();
+    if (!value) { showToast('先写下你想做的任务。'); draft.focus(); return; }
+    state.text = value; state.lastSubmittedTask = value; state.revision += 1; draft.value = ''; draft.style.height = 'auto';
+    renderHome(true); showToast('任务已收到。可以先体验两条发布流程。');
+  });
+
+  draft.addEventListener('input', () => {
+    draft.style.height = 'auto'; draft.style.height = `${Math.min(draft.scrollHeight, 92)}px`;
+  });
+
+  updateDeviceSelection();
+  if (!router) workArea.innerHTML = '<p class="block-message">离线路由脚本暂未加载，请确认 router.js 与本页在同一目录。</p>';
+  else renderHome();
+})();
+
+</script>
+</body>
+</html>

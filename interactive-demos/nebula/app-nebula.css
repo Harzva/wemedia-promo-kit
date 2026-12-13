@@ -1,0 +1,115 @@
+:host { display:block; position:relative; width:100%; height:100%; color:#121212; font-family:-apple-system,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif; }
+*,*::before,*::after { box-sizing:border-box; }
+.phone { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+.stage { position:absolute; z-index:0; top:156px; left:0; right:0; height:420px; transition:opacity .45s ease,filter .45s ease,top .48s cubic-bezier(.2,.8,.2,1); }
+#cv { display:block; width:100%; height:100%; }
+.hits { position:absolute; inset:0; pointer-events:none; }
+.idea-orb { position:absolute; z-index:2; display:block; width:46px; height:46px; padding:0; border:0; border-radius:16px; color:transparent; background:transparent; cursor:pointer; pointer-events:auto; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+.idea-orb:hover { background:rgba(0,0,0,.025); }
+.idea-orb:focus-visible { outline:2px solid #376cae; outline-offset:2px; }
+.idea-orb[aria-pressed="true"] { outline:2px solid color-mix(in srgb,var(--accent,#6b7edc) 62%,white); outline-offset:2px; }
+.under { position:absolute; z-index:1; left:0; right:0; top:546px; padding:0 28px; text-align:center; transition:top .48s cubic-bezier(.2,.8,.2,1),opacity .35s ease; }
+.greet { min-height:37px; margin:0; color:#121212; font-size:26px; font-weight:600; letter-spacing:-.4px; line-height:normal; }
+.value { margin-top:8px; color:#5c5c5c; font-size:15px; line-height:normal; letter-spacing:.3px; }
+.link { display:flex; justify-content:center; align-items:center; height:40px; margin-top:16px; }
+.sample { display:flex; align-items:center; justify-content:center; gap:8px; width:max-content; min-width:0; max-width:100%; height:40px; padding:0 14px 0 7px; overflow:hidden; border:0; border-radius:20px; color:#232323; background:#f3f3f3; font:inherit; font-size:14px; line-height:1.25; white-space:nowrap; text-overflow:ellipsis; cursor:pointer; transition:opacity .32s ease,transform .32s ease,box-shadow .5s ease,background .5s ease; }
+.sample img { flex:none; display:block; width:26px; height:26px; border-radius:8px; object-fit:cover; background:#efefed; }
+.sample .text { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.sample .go { flex:none; color:#767676; margin-left:2px; font-size:13px; }
+.sample:hover { background:#f5f5f5; }
+.sample:focus-visible { outline:2px solid #526fb7; outline-offset:2px; }
+.sample.out { opacity:0; transform:translateY(6px) scale(.98); }
+.sample.glow { background:#fff; box-shadow:0 0 0 1.5px var(--c,#7485d8),0 8px 22px -6px var(--c,#7485d8); }
+.phone.focus .stage { opacity:.32; filter:saturate(.6); }
+.phone.focus .under { opacity:.35; }
+.phone.reduced .stage,.phone.reduced .sample { transition:none; }
+.phone.reduced .idea-orb { animation:none!important; }
+@media (max-height:800px) and (min-height:741px) {
+  .stage { top:118px; height:360px; }
+  .under { top:442px; }
+}
+@media (max-height:740px) and (min-height:651px) {
+  .stage { top:66px; height:292px; }
+  .under { top:338px; }
+  .greet { min-height:31px; font-size:24px; }
+  .value { margin-top:6px; font-size:14px; }
+  .link { margin-top:10px; }
+}
+@media (max-height:650px) {
+  .stage { top:48px; height:248px; }
+  .under { top:300px; padding:0 20px; }
+  .greet { min-height:29px; font-size:22px; }
+  .value { margin-top:2px; font-size:12px; }
+  .link { height:34px; margin-top:5px; }
+  .sample { height:32px; gap:6px; padding:0 8px 0 5px; font-size:11px; }
+  .sample img { width:23px; height:23px; border-radius:6px; }
+  .idea-orb { width:44px; height:44px; }
+}
+@media (max-height:520px) { .under { top:274px; } }
+@media (max-width:350px) { .under { padding-inline:14px; } }
+@media (prefers-reduced-motion:reduce) {
+  .stage,.under,.sample { transition:none!important; }
+  .idea-orb { animation:none!important; }
+}
+@media (forced-colors:active) { .idea-orb:focus-visible,.sample:focus-visible,.idea-orb[aria-pressed="true"] { outline:2px solid Highlight; } }
+[hidden] { display:none!important }
+@media (min-height:801px) and (max-height:843px) {
+  .under {top:calc(100svh - 298px)}
+  .stage {top:calc(100svh - 688px)}
+}
+/* Original F focus state. Manual horizontal scrolling, no moving target while editing. */
+.suggestions {
+  position:absolute; bottom:134px; z-index:3; inset-inline:0; display:flex; gap:6px;
+  padding:2px 6px; overflow-x:auto; scrollbar-width:none;
+  opacity:0; transform:translateY(8px); visibility:hidden;
+  transition:opacity .3s,transform .35s,visibility .35s;
+}
+.suggestions::-webkit-scrollbar {display:none}
+.suggestions button {
+  display:flex; align-items:center; padding:0 6px; gap:8px;
+  background:#f3f3f3; border:0; color:inherit; font:inherit; font-size:14px;
+  border-radius:20px; cursor:pointer; height:40px; flex:none; white-space:nowrap;
+}
+.suggestions button:hover {background:#eaeaec}
+.suggestions img {width:26px;height:26px;border-radius:8px;object-fit:contain}
+.suggestions button:focus-visible {outline:2px solid #376cae;outline-offset:-2px}
+.focus .suggestions {opacity:1;transform:none;visibility:visible}
+.reduced .suggestions {transition:none}
+@media (max-height:650px) {
+  .suggestions {bottom:128px}
+  .suggestions button {height:32px;font-size:13px}
+  .suggestions img {width:22px;height:22px}
+}
+@media (max-height:534px) {
+  .focus .under .link {visibility:hidden}
+  .focus .under {top:267px}
+}
+/* Room for the real host composer below this component. Keep the sphere round. */
+:host { container-type:size }
+@media (min-width:900px) {
+  .phone:not(.embedded) .stage {top:72px;height:calc(100% - 400px)}
+  .phone:not(.embedded) .under {top:auto;bottom:194px}
+  .phone:not(.embedded) .suggestions {bottom:139px;left:50%;right:auto;width:min(780px,94%);transform:translate(-50%,8px)}
+  .phone:not(.embedded).focus .suggestions {transform:translate(-50%,0)}
+}
+.embedded .stage {top:0;height:calc(100% - 170px)}
+.embedded .under {top:auto;bottom:48px}
+.embedded .suggestions {bottom:0;left:50%;right:auto;width:min(100%,780px);transform:translate(-50%,8px)}
+.embedded.focus .suggestions {transform:translate(-50%,0)}
+@container (max-height:480px) {
+  .embedded .stage {height:calc(100% - 144px)}
+  .embedded .under {bottom:43px;padding-inline:8px}
+  .embedded .greet {font-size:22px;min-height:28px}
+  .embedded .value {font-size:14px;margin-top:3px}
+  .embedded .link {margin-top:8px}
+}
+@container (max-height:315px) {
+  .embedded .under {bottom:38px}
+  .embedded .stage {height:calc(100% - 88px)}
+  .embedded .value,.embedded .greet {display:none}
+}
+@container (max-height:230px) {
+  .embedded .under {bottom:4px}
+  .embedded .stage {height:calc(100% - 53px)}
+  .embedded.focus .link {visibility:hidden}
+}

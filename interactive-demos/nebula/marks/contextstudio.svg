@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="ContextStudio">
+  <defs>
+    <linearGradient id="cs-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#181A1F"/>
+      <stop offset="100%" stop-color="#252A36"/>
+    </linearGradient>
+    <linearGradient id="cs-cobalt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4B7BE5"/>
+      <stop offset="100%" stop-color="#3561C8"/>
+    </linearGradient>
+  </defs>
+  <!-- Deep slate studio tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#cs-bg)"/>
+  <rect x="5.5" y="5.5" width="117" height="117" rx="26.5" fill="none" stroke="#363C4D" stroke-width="2.5"/>
+  <!-- Outer editorial warm ivory frame (open right edge suggesting 'C' / context aperture) -->
+  <path d="M98 44V34a10 10 0 0 0-10-10H34a10 10 0 0 0-10 10v60a10 10 0 0 0 10 10h54a10 10 0 0 0 10-10V84"
+        fill="none" stroke="#F7F6F2" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Nested inner context frame in royal cobalt -->
+  <rect x="42" y="42" width="52" height="44" rx="9" fill="url(#cs-cobalt)"/>
+  <!-- Editorial context lines inside inner frame -->
+  <rect x="52" y="54" width="24" height="5.5" rx="2.75" fill="#F7F6F2"/>
+  <rect x="52" y="65" width="32" height="5.5" rx="2.75" fill="#DCE6FD" opacity="0.92"/>
+  <rect x="52" y="75.5" width="16" height="4.5" rx="2.25" fill="#F7F6F2" opacity="0.82"/>
+  <!-- Terracotta clay studio focal anchor -->
+  <circle cx="94" cy="42" r="10.5" fill="#C86446" stroke="#181A1F" stroke-width="3.5"/>
+</svg>

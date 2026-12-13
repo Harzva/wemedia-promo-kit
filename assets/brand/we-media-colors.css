@@ -1,0 +1,111 @@
+/* We Media · sRGB. Codex from the 2026-12-12 reference. Mist, linen and sage are We Media variations. */
+/* Assign data-wm-palette on a container. Each token is scoped to that container and its descendants. */
+
+/* Codex 灰 */
+[data-wm-palette=""],
+[data-wm-palette="codex"] {
+  --wm-accent: #505254;
+  --wm-accent-ink: #4E5052;
+  --wm-danger: #A33131;
+  --wm-decision-surface: #F9F9F9;
+  --wm-field: #F9F9F9;
+  --wm-focus: #4E5052;
+  --wm-heading: #202123;
+  --wm-ink: #4E5052;
+  --wm-muted: #646669;
+  --wm-page: #FFFFFF;
+  --wm-paper: #FFFFFF;
+  --wm-primary-action-bg: #191C1D;
+  --wm-primary-action-hover: #343839;
+  --wm-progress-fill: #87898B;
+  --wm-progress-track: #F3F3F3;
+  --wm-quiet: #646669;
+  --wm-score-selected: #EEEFEF;
+  --wm-score-track: #F9F9F9;
+  --wm-secondary: #505254;
+  --wm-selected: #EEEFEF;
+  --wm-soft: #EEEFEF;
+  --wm-soft-hover: #F3F3F3;
+  --wm-success: #2D6B50;
+}
+
+/* 雾蓝灰 */
+[data-wm-palette="mist"] {
+  --wm-accent: #657786;
+  --wm-accent-ink: #435867;
+  --wm-danger: #A33131;
+  --wm-decision-surface: #F7F8F9;
+  --wm-field: #F7F8F9;
+  --wm-focus: #536B7C;
+  --wm-heading: #252D33;
+  --wm-ink: #485057;
+  --wm-muted: #646C71;
+  --wm-page: #FFFFFF;
+  --wm-paper: #FFFFFF;
+  --wm-primary-action-bg: #35444F;
+  --wm-primary-action-hover: #4C5A65;
+  --wm-progress-fill: #7C8994;
+  --wm-progress-track: #F0F2F4;
+  --wm-quiet: #646C71;
+  --wm-score-selected: #ECEFF1;
+  --wm-score-track: #F7F8F9;
+  --wm-secondary: #505B62;
+  --wm-selected: #ECEFF1;
+  --wm-soft: #ECEFF1;
+  --wm-soft-hover: #F3F5F6;
+  --wm-success: #2D6B50;
+}
+
+/* 亚麻灰 */
+[data-wm-palette="linen"] {
+  --wm-accent: #877667;
+  --wm-accent-ink: #5E5146;
+  --wm-danger: #A33131;
+  --wm-decision-surface: #FAF8F5;
+  --wm-field: #FAF8F5;
+  --wm-focus: #655548;
+  --wm-heading: #2B2723;
+  --wm-ink: #514D48;
+  --wm-muted: #6E6963;
+  --wm-page: #FFFFFF;
+  --wm-paper: #FFFDFB;
+  --wm-primary-action-bg: #413A34;
+  --wm-primary-action-hover: #5A5149;
+  --wm-progress-fill: #8E8276;
+  --wm-progress-track: #F3F0EC;
+  --wm-quiet: #6E6963;
+  --wm-score-selected: #F0ECE7;
+  --wm-score-track: #FAF8F5;
+  --wm-secondary: #57514B;
+  --wm-selected: #F0ECE7;
+  --wm-soft: #F0ECE7;
+  --wm-soft-hover: #F6F3EF;
+  --wm-success: #2D6B50;
+}
+
+/* 鼠尾草灰 */
+[data-wm-palette="sage"] {
+  --wm-accent: #738171;
+  --wm-accent-ink: #4F5D4D;
+  --wm-danger: #A33131;
+  --wm-decision-surface: #F7F8F6;
+  --wm-field: #F7F8F6;
+  --wm-focus: #556453;
+  --wm-heading: #252A25;
+  --wm-ink: #4C514C;
+  --wm-muted: #666D66;
+  --wm-page: #FFFFFF;
+  --wm-paper: #FFFFFF;
+  --wm-primary-action-bg: #39453A;
+  --wm-primary-action-hover: #4D594F;
+  --wm-progress-fill: #7C8979;
+  --wm-progress-track: #EFF2EF;
+  --wm-quiet: #666D66;
+  --wm-score-selected: #EBEFEB;
+  --wm-score-track: #F7F8F6;
+  --wm-secondary: #505650;
+  --wm-selected: #EBEFEB;
+  --wm-soft: #EBEFEB;
+  --wm-soft-hover: #F2F4F1;
+  --wm-success: #2D6B50;
+}
